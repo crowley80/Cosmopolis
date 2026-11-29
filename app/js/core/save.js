@@ -711,17 +711,86 @@ const Save = {
     },
 
     saveGlobalWorld(world) {
+        if (!world || typeof world !== 'object' || Array.isArray(world)) return false;
+        const arrayFields = ['locations', 'connections', 'facts', 'events', 'changes'];
+        const objectFields = ['entities', 'relationships'];
+        if (arrayFields.some(field =>
+            Object.prototype.hasOwnProperty.call(world, field) && !Array.isArray(world[field])
+        )) return false;
+        if (objectFields.some(field =>
+            Object.prototype.hasOwnProperty.call(world, field) &&
+            (!world[field] || typeof world[field] !== 'object' || Array.isArray(world[field]))
+        )) return false;
+
         const current = this.getGlobalWorld();
+        const mergeEntries = (existing, incoming, keyOf) => {
+            const merged = Array.isArray(existing) ? existing.slice() : [];
+            const positions = new Map();
+            merged.forEach((entry, index) => {
+                const key = keyOf(entry);
+                if (key && !positions.has(key)) positions.set(key, index);
+            });
+            (Array.isArray(incoming) ? incoming : []).forEach(entry => {
+                const key = keyOf(entry);
+                if (!key || !positions.has(key)) {
+                    if (key) positions.set(key, merged.length);
+                    merged.push(entry);
+                    return;
+                }
+                const index = positions.get(key);
+                const previous = merged[index];
+                if (typeof previous === 'string' && entry && typeof entry === 'object' && !Array.isArray(entry)) {
+                    merged[index] = entry;
+                } else if (previous && typeof previous === 'object' && !Array.isArray(previous) &&
+                    entry && typeof entry === 'object' && !Array.isArray(entry)) {
+                    // La versión ya persistida conserva la primera atribución y los datos confirmados.
+                    merged[index] = { ...entry, ...previous };
+                }
+            });
+            return merged;
+        };
+        const locationKey = value => String(
+            typeof value === 'string' ? value : (value && value.name) || ''
+        ).trim().toLocaleLowerCase('es');
+        const connectionKey = value => {
+            const from = String(value && value.from || '').trim().toLocaleLowerCase('es');
+            const to = String(value && value.to || '').trim().toLocaleLowerCase('es');
+            return from && to ? from + '\u0000' + to : '';
+        };
+        const recordKey = value => {
+            if (typeof value === 'string') return 'string:' + value.trim().toLocaleLowerCase('es');
+            if (!value || typeof value !== 'object') return '';
+            if (value.id !== undefined && value.id !== null) return 'id:' + String(value.id);
+            if (value.createdAt) {
+                return 'created:' + String(value.createdAt) + '|' +
+                    String(value.category || '') + '|' + String(value.description || '');
+            }
+            return 'json:' + JSON.stringify(value);
+        };
+        const incoming = world;
+        const currentEntities = current.entities || {};
+        const incomingEntities = incoming.entities || {};
+        const currentRelationships = current.relationships || {};
+        const incomingRelationships = incoming.relationships || {};
+        const entities = { ...incomingEntities, ...currentEntities };
+        Object.keys(incomingEntities).forEach(key => {
+            if (Object.prototype.hasOwnProperty.call(currentEntities, key) &&
+                currentEntities[key] && incomingEntities[key] &&
+                typeof currentEntities[key] === 'object' && typeof incomingEntities[key] === 'object') {
+                entities[key] = { ...incomingEntities[key], ...currentEntities[key] };
+            }
+        });
+
         const updated = {
+            ...incoming,
             ...current,
-            ...(world || {}),
-            locations: Array.isArray(world && world.locations) ? world.locations : current.locations,
-            connections: Array.isArray(world && world.connections) ? world.connections : current.connections,
-            entities: { ...current.entities, ...((world && world.entities) || {}) },
-            facts: Array.isArray(world && world.facts) ? world.facts : current.facts,
-            events: Array.isArray(world && world.events) ? world.events : current.events,
-            changes: Array.isArray(world && world.changes) ? world.changes : current.changes,
-            relationships: { ...current.relationships, ...((world && world.relationships) || {}) }
+            locations: mergeEntries(current.locations, incoming.locations, locationKey),
+            connections: mergeEntries(current.connections, incoming.connections, connectionKey),
+            entities,
+            facts: mergeEntries(current.facts, incoming.facts, recordKey),
+            events: mergeEntries(current.events, incoming.events, recordKey),
+            changes: mergeEntries(current.changes, incoming.changes, recordKey),
+            relationships: { ...incomingRelationships, ...currentRelationships }
         };
         return this.writeGlobalWorldVerified(updated);
     },
