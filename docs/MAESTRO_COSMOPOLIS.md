@@ -2780,3 +2780,44 @@ Respaldos previos creados en la misma rama:
 - PR #8 permanece abierto y en borrador. El módulo de persistencia sigue aislado de los siete commits visuales de integración, que solo cambian app/css/style.css y app/js/app.js.
 - PR #4 continúa abierto, en borrador y sin comprobaciones asociadas a su cabeza; no se modifica ni se fusiona.
 - Siguen pendientes la validación en Chrome Android físico, la comprobación con almacenamiento real del navegador usando una copia y la integración con llama-server local.
+
+## CONSERVACIÓN DE DESCUBRIMIENTOS COMPARTIDOS — 29 DE NOVIEMBRE DE 2026
+
+### Auditoría
+- Se revisó el estado remoto antes de modificar: main continúa en 9ce666f64c219faba49adbf80392ee7b58a38d41; PR #4 sigue abierto y en borrador, con 369 commits, 184 archivos y mergeable=false. Su cabeza 05fb37aef40288e0e419819f0850cc98cd9b75cc no tiene ejecuciones de Actions asociadas ni estados combinados publicados.
+- PR #8 continúa abierto y en borrador sobre integration/athun-multisave-main-20261116; GitHub lo marca mergeable=true. Su última ejecución previa a este cambio fue 46241206945, correcta, con 81/81 pruebas.
+- La auditoría de Session.syncActionWorld() y Save.saveGlobalWorld() encontró que el segundo método sustituía arrays compartidos por los de una instantánea recibida. Si otra partida/protagonista había publicado ubicaciones o rutas desde que se tomó esa instantánea, el guardado posterior podía borrar esos descubrimientos más recientes.
+
+### Corrección
+- Save.saveGlobalWorld() combina ahora los registros existentes y los entrantes en vez de reemplazar los arrays compartidos.
+- Ubicaciones: identidad por nombre normalizado, sin distinguir mayúsculas/minúsculas; se conserva la atribución y metadatos ya persistidos.
+- Conexiones: identidad por par dirigido origen/destino; no se confunden las rutas de ida y vuelta.
+- Hechos, eventos y cambios: se combinan de forma acumulativa y se deduplican por ID, marca temporal/contexto o contenido serializado.
+- Entidades y relaciones existentes tienen precedencia sobre los valores de una instantánea antigua; los elementos nuevos se incorporan.
+- Se rechazan actualizaciones con tipos incompatibles antes de escribir, evitando introducir un esquema inválido en el mundo global.
+- La operación es idempotente para los registros identificables: volver a guardar la misma instantánea no duplica ubicaciones, rutas, eventos ni cambios.
+
+### Respaldos, archivos y commits
+- Antes de editar se guardaron copias exactas de app/js/core/save.js, tests/storage.test.js y docs/MAESTRO_COSMOPOLIS.md:
+  - app/js/core/save.js.bak-20261129-shared-world-merge
+  - tests/storage.test.js.bak-20261129-shared-world-merge
+  - docs/MAESTRO_COSMOPOLIS.md.bak-20261129-shared-world-merge
+- Commits de respaldo: af88740e22060b9899e0642bff5de93545128e74, 0056993354b13ffbc34b5b9182131f6a8fda4e19 y 99797e8eac6d1edc139265ecc6991bcd77affdef.
+- Código: 472cfb014e1b80458d415760e0288ec4a944330f.
+- Pruebas: 2358920b4e8b6c458a04b935d8c8c87beed5b1fe.
+- Archivos funcionales modificados: app/js/core/save.js y tests/storage.test.js. Esta entrada actualiza el documento maestro.
+
+### Pruebas y resultado
+- Nueva regresión: toma una instantánea de mundo, publica ubicaciones/rutas/hechos/eventos/cambios desde otro protagonista y después guarda la instantánea antigua con descubrimientos propios. Comprueba que se conservan ambos conjuntos.
+- Repite la misma instantánea y comprueba que no se duplican ubicaciones, conexiones ni registros identificables.
+- Nueva regresión: rechaza campos de esquema incompatibles y verifica que el mundo persistido permanece idéntico.
+- GitHub Actions, ejecución 46241206945, commit 2358920b4e8b6c458a04b935d8c8c87beed5b1fe: 83/83 pruebas aprobadas, 0 fallos, 0 omitidas. También terminaron correctamente la comprobación de sintaxis JavaScript y el job completo.
+- El workflow mantiene una advertencia no bloqueante por la transición de Node.js 20 en sus acciones de runner.
+- Las pruebas usan almacenamiento simulado. No se han leído ni alterado partidas reales del teléfono.
+
+### Estado y pendientes
+- PR #8 sigue abierto y en borrador; no se ha fusionado ni rebasado.
+- PR #4 sigue abierto, no fusionable y sin CI asociado a su cabeza actual.
+- main no se ha modificado.
+- La unión evita pérdidas causadas por instantáneas antiguas, pero localStorage no ofrece transacciones compare-and-swap entre pestañas/dispositivos. La coordinación multiinstancia estricta y una eventual migración transaccional a IndexedDB quedan como trabajo de arquitectura, no se afirman resueltas.
+- Pendiente validar en Chrome Android físico, con una copia aislada de una partida real, y probar el flujo con llama-server local. El CI no sustituye esas pruebas.
