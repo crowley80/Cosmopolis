@@ -2083,3 +2083,60 @@ test('la migración heredada no sobrescribe un índice ilegible aunque exista un
         assert.deepEqual(slotKeys, [], 'no debe crearse un registro durante una migración bloqueada: caso ' + index);
     });
 });
+
+
+test('saveGlobalWorld conserva descubrimientos compartidos añadidos después de una instantánea antigua', () => {
+    localStorage.clear();
+    assert.equal(Save.addGlobalLocation('Plaza del pozo', 'Ariadna'), true);
+    assert.equal(Save.addGlobalConnection('Plaza del pozo', 'La Posada', 'Ariadna'), true);
+
+    // Ariadna conserva una instantánea mientras Darian publica otros descubrimientos.
+    const staleWorld = Save.getGlobalWorld();
+    assert.equal(Save.addGlobalLocation('Puerto', 'Darian'), true);
+    assert.equal(Save.addGlobalConnection('Puerto', 'Mercado', 'Darian'), true);
+    assert.equal(Save.saveGlobalWorld({
+        facts: ['Darian ha descubierto un hecho compartido.'],
+        events: [{ id: 'evento-darian', description: 'Descubrimiento de Darian' }],
+        changes: [{ id: 'cambio-darian', description: 'Cambio de Darian' }]
+    }), true);
+
+    staleWorld.locations.push({ name: 'Bosque', discoveredBy: 'Ariadna' });
+    staleWorld.connections.push({ from: 'La Posada', to: 'Bosque', discoveredBy: 'Ariadna' });
+    staleWorld.facts.push('Ariadna ha descubierto otro hecho compartido.');
+    staleWorld.events.push({ id: 'evento-ariadna', description: 'Descubrimiento de Ariadna' });
+    staleWorld.changes.push({ id: 'cambio-ariadna', description: 'Cambio de Ariadna' });
+
+    assert.equal(Save.saveGlobalWorld(staleWorld), true);
+    const world = Save.getGlobalWorld();
+    const locationNames = world.locations.map(item => typeof item === 'string' ? item : item.name);
+    assert.deepEqual(
+        ['Plaza del pozo', 'La Posada', 'Puerto', 'Mercado', 'Bosque'].every(name => locationNames.includes(name)),
+        true
+    );
+    assert.equal(world.connections.some(item => item.from === 'Plaza del pozo' && item.to === 'La Posada'), true);
+    assert.equal(world.connections.some(item => item.from === 'Puerto' && item.to === 'Mercado'), true);
+    assert.equal(world.connections.some(item => item.from === 'La Posada' && item.to === 'Bosque'), true);
+    assert.equal(world.facts.includes('Darian ha descubierto un hecho compartido.'), true);
+    assert.equal(world.facts.includes('Ariadna ha descubierto otro hecho compartido.'), true);
+    assert.equal(world.events.some(item => item.id === 'evento-darian'), true);
+    assert.equal(world.events.some(item => item.id === 'evento-ariadna'), true);
+    assert.equal(world.changes.some(item => item.id === 'cambio-darian'), true);
+    assert.equal(world.changes.some(item => item.id === 'cambio-ariadna'), true);
+
+    // Reaplicar la misma instantánea no duplica ubicaciones, rutas ni registros identificables.
+    assert.equal(Save.saveGlobalWorld(staleWorld), true);
+    const repeated = Save.getGlobalWorld();
+    assert.equal(repeated.locations.filter(item => (typeof item === 'string' ? item : item.name) === 'Bosque').length, 1);
+    assert.equal(repeated.connections.filter(item => item.from === 'La Posada' && item.to === 'Bosque').length, 1);
+    assert.equal(repeated.events.filter(item => item.id === 'evento-ariadna').length, 1);
+    assert.equal(repeated.changes.filter(item => item.id === 'cambio-ariadna').length, 1);
+});
+
+test('saveGlobalWorld rechaza campos de esquema incompatibles antes de escribir', () => {
+    localStorage.clear();
+    assert.equal(Save.addGlobalLocation('Plaza del pozo', 'Ariadna'), true);
+    const original = localStorage.getItem(Save.worldKey);
+    assert.equal(Save.saveGlobalWorld({ locations: 'no-es-un-array' }), false);
+    assert.equal(Save.saveGlobalWorld({ entities: [] }), false);
+    assert.equal(localStorage.getItem(Save.worldKey), original);
+});
