@@ -255,10 +255,6 @@ const Narrator = {
             ? state.characters
             : {};
         const normalize = value => this.normalizeNarrativeText(value);
-        const isAthunEntry = item => Boolean(
-            window.Save && typeof window.Save.isAthunInventoryEntry === 'function' &&
-            window.Save.isAthunInventoryEntry(item)
-        );
         const sentences = String(reply || '').split(/[.!?;]+/)
             .map(sentence => normalize(sentence))
             .filter(Boolean);
@@ -695,6 +691,10 @@ const Narrator = {
         state.inventory = Array.isArray(state.inventory) ? state.inventory : [];
 
         const normalize = value => this.normalizeNarrativeText(value);
+        const isAthunEntry = item => Boolean(
+            window.Save && typeof window.Save.isAthunInventoryEntry === 'function' &&
+            window.Save.isAthunInventoryEntry(item)
+        );
         const sentences = String(reply || '').split(/[.!?;]+/)
             .map(sentence => normalize(sentence))
             .filter(Boolean);
