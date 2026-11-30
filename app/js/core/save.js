@@ -61,16 +61,22 @@ const Save = {
     },
 
     isAthunInventoryEntry(item) {
-        const identityFields = [
-            'id', 'itemId', 'key', 'identifier', 'uniqueId',
-            'name', 'title', 'label', 'displayName', 'kind', 'type'
-        ];
-        const candidates = item && typeof item === 'object' && !Array.isArray(item)
-            ? identityFields.map(field => item[field])
-            : [String(item)];
-        return candidates.some(value =>
-            typeof value === 'string' && value.toLocaleLowerCase('es').includes('athun')
-        );
+        const normalize = value => typeof value === 'string'
+            ? value.trim().replace(/\s+/g, ' ').toLocaleLowerCase('es')
+            : '';
+        const isAthunLabel = value => {
+            const label = normalize(value);
+            return label === 'athun' ||
+                /^athun(?:\s+|[-_:])/.test(label) ||
+                /^(?:el\s+)?grimorio(?:\s+consciente)?\s+de\s+athun$/.test(label);
+        };
+        if (item && typeof item === 'object' && !Array.isArray(item)) {
+            const identityFields = ['id', 'itemId', 'key', 'identifier', 'uniqueId'];
+            if (identityFields.some(field => /^athun(?:$|[-_:])/.test(normalize(item[field])))) return true;
+            const labelFields = ['name', 'title', 'label', 'displayName', 'kind', 'type'];
+            return labelFields.some(field => isAthunLabel(item[field]));
+        }
+        return isAthunLabel(item);
     },
 
     normalizeSlot(data) {

@@ -55,7 +55,7 @@ const Session = {
         saved.adventure.state = saved.adventure.state || {};
         const state = saved.adventure.state;
         state.inventory = Array.isArray(state.inventory) ? state.inventory : [];
-        if (!state.inventory.some(item => String(item).toLocaleLowerCase('es').includes('athun'))) {
+        if (!state.inventory.some(item => Save.isAthunInventoryEntry(item))) {
             state.inventory.unshift('Athun — grimorio consciente');
         }
 

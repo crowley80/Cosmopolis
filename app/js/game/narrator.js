@@ -255,6 +255,10 @@ const Narrator = {
             ? state.characters
             : {};
         const normalize = value => this.normalizeNarrativeText(value);
+        const isAthunEntry = item => Boolean(
+            window.Save && typeof window.Save.isAthunInventoryEntry === 'function' &&
+            window.Save.isAthunInventoryEntry(item)
+        );
         const sentences = String(reply || '').split(/[.!?;]+/)
             .map(sentence => normalize(sentence))
             .filter(Boolean);
@@ -720,10 +724,10 @@ const Narrator = {
             if (typeof item !== 'string' || !item.trim()) return;
             const clean = item.trim().slice(0, 120);
             // Athun nunca puede perderse, venderse, transferirse ni destruirse.
-            if (normalize(clean).includes('athun') || !hasNarratedEvidence(clean, removalEvidence)) return;
+            if (isAthunEntry(clean) || !hasNarratedEvidence(clean, removalEvidence)) return;
             const index = state.inventory.findIndex(existing =>
                 normalize(existing) === normalize(clean));
-            if (index !== -1 && !normalize(state.inventory[index]).includes('athun')) {
+            if (index !== -1 && !isAthunEntry(state.inventory[index])) {
                 state.inventory.splice(index, 1);
             }
         });
@@ -732,13 +736,13 @@ const Narrator = {
             if (typeof item !== 'string' || !item.trim()) return;
             const clean = item.trim().slice(0, 120);
             // El narrador no puede crear copias de Athun ni objetos sin adquisición narrada.
-            if (normalize(clean).includes('athun') || !hasNarratedEvidence(clean, additionEvidence)) return;
+            if (isAthunEntry(clean) || !hasNarratedEvidence(clean, additionEvidence)) return;
             if (!state.inventory.some(existing => normalize(existing) === normalize(clean)) && state.inventory.length < 50) {
                 state.inventory.push(clean);
             }
         });
 
-        if (!state.inventory.some(item => normalize(item).includes('athun'))) {
+        if (!state.inventory.some(isAthunEntry)) {
             state.inventory.unshift('Athun — grimorio consciente');
         }
     },

@@ -2193,3 +2193,50 @@ test('si falla la activación al crear una partida, restaura el índice y la sel
     assert.equal(localStorage.getItem(Save.slotPrefix + attemptedId), null);
     assert.deepEqual(Save.list().map(entry => entry.id), [first]);
 });
+
+
+test('la identidad canónica de Athun no elimina objetos legítimos que solo mencionan su nombre', () => {
+    const slot = Save.normalizeSlot({
+        character: { name: 'Ariadna' },
+        adventure: {
+            state: {
+                inventory: [
+                    'Mapa de Athun',
+                    'Carta para Athun',
+                    'Athun — grimorio consciente',
+                    'Athun duplicado',
+                    { itemId: 'athun-copy', title: 'Copia del grimorio' },
+                    { name: 'Grimorio consciente de Athun' },
+                    'Antorcha'
+                ]
+            }
+        }
+    });
+    const inventory = slot.adventure.state.inventory;
+
+    assert.deepEqual(inventory, [
+        'Athun — grimorio consciente',
+        'Mapa de Athun',
+        'Carta para Athun',
+        'Antorcha'
+    ]);
+    assert.equal(inventory.filter(item => Save.isAthunInventoryEntry(item)).length, 1);
+});
+
+test('el narrador puede adquirir y entregar objetos que mencionan a Athun sin afectar al grimorio', () => {
+    const state = {
+        inventory: ['Athun — grimorio consciente', 'Mapa de Athun']
+    };
+    const reply = 'Entregas el Mapa de Athun al cartógrafo y recoges la Carta para Athun.';
+    Narrator.applyInventoryUpdates(state, {
+        reply,
+        itemsToRemove: ['Mapa de Athun'],
+        itemsToAdd: ['Carta para Athun']
+    }, reply);
+
+    assert.deepEqual(state.inventory, [
+        'Athun — grimorio consciente',
+        'Carta para Athun'
+    ]);
+    assert.equal(state.inventory.filter(item => Save.isAthunInventoryEntry(item)).length, 1);
+});
