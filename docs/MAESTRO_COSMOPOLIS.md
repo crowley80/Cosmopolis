@@ -2821,3 +2821,50 @@ Respaldos previos creados en la misma rama:
 - main no se ha modificado.
 - La unión evita pérdidas causadas por instantáneas antiguas, pero localStorage no ofrece transacciones compare-and-swap entre pestañas/dispositivos. La coordinación multiinstancia estricta y una eventual migración transaccional a IndexedDB quedan como trabajo de arquitectura, no se afirman resueltas.
 - Pendiente validar en Chrome Android físico, con una copia aislada de una partida real, y probar el flujo con llama-server local. El CI no sustituye esas pruebas.
+
+
+## ROLLBACK EXACTO DE ÍNDICE Y SELECCIÓN AL FALLAR LA CREACIÓN — 30 DE NOVIEMBRE DE 2026
+
+### Auditoría previa
+- Se revisaron las ramas, los PR abiertos, la cabeza y las comprobaciones actuales del PR #4, el estado del PR #8 y este documento en la rama de almacenamiento.
+- PR #4 sigue abierto y en borrador, con cabeza `05fb37aef40288e0e419819f0850cc98cd9b75cc`, `mergeable=false` y estado `dirty`. La API devuelve **0 check-runs** y estado combinado `pending` con **0 estados publicados** para esa cabeza; no hay una ejecución fallida que se pueda reintentar. No se modifica PR #4 ni `main`.
+- PR #8 sigue abierto y en borrador. Su cabeza anterior era `e6164b515e9d8d8652b16ff1370de0ae31ffa752`; la rama de integración actual está en `05fb37aef40288e0e419819f0850cc98cd9b75cc`. La comparación confirma 81 commits por delante y 7 por detrás; no se hace rebase ni fusión automática.
+- La última revisión de almacenamiento antes de este cambio tenía 83 pruebas aprobadas. Se inspeccionaron `Save.createSlot()`, su rollback, las pruebas existentes y el documento maestro. No había una regresión que exigiera conservar el texto original exacto del índice después de un fallo tardío.
+
+### Defecto detectado
+- `Save.createSlot()` leía el índice como objeto y, si fallaba la activación de la nueva partida después de escribir el índice, intentaba restaurarlo con `writeVerified(indexKey, index)`.
+- Esa restauración reconstruía el JSON y podía cambiar espacios, saltos de línea u otra representación textual aunque los datos fueran semánticamente iguales.
+- El rollback tampoco verificaba explícitamente que se hubiera retirado el registro incompleto ni que la selección activa recuperara exactamente su valor anterior.
+
+### Corrección aplicada
+- Se conserva el valor bruto original del índice antes de iniciar las escrituras de la nueva partida.
+- Si falla cualquier paso de la creación, el rollback restaura ese texto original directamente y verifica igualdad exacta.
+- La retirada del nuevo registro y la restauración del puntero activo también se verifican.
+- La clave heredada y los registros de otras partidas no se modifican. La operación sigue sin reclamar atomicidad entre pestañas; esa limitación de `localStorage` continúa documentada y requiere una solución arquitectónica separada.
+
+### Archivos, respaldos y commits
+- Modificados: `app/js/core/save.js` y `tests/storage.test.js`.
+- Documento actualizado: `docs/MAESTRO_COSMOPOLIS.md`.
+- Antes de editar se creó el commit de respaldo exacto `d7f901a8599a0d3406ede17793f8df1330851688`, con:
+  - `app/js/core/save.js.bak-20261130-create-rollback-raw`
+  - `tests/storage.test.js.bak-20261130-create-rollback-raw`
+  - `docs/MAESTRO_COSMOPOLIS.md.bak-20261130-create-rollback-raw`
+- Los tres blobs de respaldo se comprobaron idénticos a los originales.
+- Commit de código y regresión: `a000f5ecd706ff95ce1e2bb67bc9f22285a170c4`.
+
+### Prueba y resultado
+- Nueva regresión: fuerza un fallo de verificación al activar una partida recién creada después de escribir el índice.
+- El índice de prueba contiene metadatos adicionales, formato JSON multilínea y salto final; la selección activa también tiene formato y metadatos propios.
+- La prueba comprueba que la creación devuelve `false`, el índice y el puntero vuelven byte por byte a sus valores originales, el registro incompleto desaparece y la partida previa sigue siendo la única disponible.
+- GitHub Actions «Athun storage tests»:
+  - Push [46394505711](https://github.com/crowley80/Cosmopolis/actions/runs/46394505711): **84/84 aprobadas, 0 fallos, 0 omitidas**.
+  - Pull request [46394519758](https://github.com/crowley80/Cosmopolis/actions/runs/46394519758): **84/84 aprobadas, 0 fallos, 0 omitidas**.
+  - En ambos casos terminaron correctamente la comprobación de sintaxis JavaScript y la suite de almacenamiento/mundo compartido.
+- La advertencia del runner sobre acciones que todavía declaran Node.js 20 es informativa y no bloqueó las ejecuciones.
+
+### Estado y pendientes
+- PR #8 permanece abierto y en borrador; GitHub lo marca `mergeable=true` y `mergeable_state=clean` respecto de su base registrada, pero la comparación con la cabeza actual de integración sigue mostrando 81 commits por delante y 7 por detrás. No se rebasó ni fusionó.
+- PR #4 permanece abierto, en borrador y no fusionable; su cabeza sigue sin check-runs ni estados publicados.
+- `main` permanece en `9ce666f64c219faba49adbf80392ee7b58a38d41`; no se ha modificado.
+- Las pruebas usan almacenamiento simulado. No se han leído ni modificado guardados reales del teléfono.
+- Siguen pendientes la validación en Chrome Android físico con copia aislada de una partida, la coordinación estricta de escrituras entre pestañas/dispositivos, la incorporación del fondo oficial de alta resolución y la prueba con `llama-server` real.
