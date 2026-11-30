@@ -474,6 +474,7 @@ const Save = {
             console.error('No se puede crear una partida hasta recuperar el índice existente.');
             return false;
         }
+        const originalIndex = localStorage.getItem(this.indexKey);
         const index = this.readJSON(this.indexKey);
         if (!index || !Array.isArray(index.saves)) {
             console.error('No se puede crear una partida: el índice no es legible.');
@@ -527,18 +528,29 @@ const Save = {
         } catch (error) {
             // Una creación fallida debe revertir cualquier escritura parcial.
             try {
-                this.writeVerified(this.indexKey, index);
+                // Restaurar el texto original exacto, no una serialización equivalente del objeto.
+                if (originalIndex === null) localStorage.removeItem(this.indexKey);
+                else localStorage.setItem(this.indexKey, originalIndex);
+                if (localStorage.getItem(this.indexKey) !== originalIndex) {
+                    throw new Error('No se pudo verificar la restauración exacta del índice.');
+                }
             } catch (rollbackError) {
                 console.error('No se pudo restaurar el índice tras el fallo:', rollbackError);
             }
             try {
                 localStorage.removeItem(this.slotPrefix + id);
+                if (localStorage.getItem(this.slotPrefix + id) !== null) {
+                    throw new Error('No se pudo verificar la retirada de la partida incompleta.');
+                }
             } catch (rollbackError) {
                 console.error('No se pudo retirar la partida incompleta:', rollbackError);
             }
             try {
                 if (previousActive === null) localStorage.removeItem(this.activeKey);
                 else localStorage.setItem(this.activeKey, previousActive);
+                if (localStorage.getItem(this.activeKey) !== previousActive) {
+                    throw new Error('No se pudo verificar la restauración exacta de la partida activa.');
+                }
             } catch (rollbackError) {
                 console.error('No se pudo restaurar la partida activa anterior:', rollbackError);
             }

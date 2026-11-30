@@ -2140,3 +2140,56 @@ test('saveGlobalWorld rechaza campos de esquema incompatibles antes de escribir'
     assert.equal(Save.saveGlobalWorld({ entities: [] }), false);
     assert.equal(localStorage.getItem(Save.worldKey), original);
 });
+
+
+test('si falla la activación al crear una partida, restaura el índice y la selección originales byte por byte', () => {
+    const first = Save.createSlot({ name: 'Ariadna' }, {
+        title: 'Historia conservada',
+        state: { inventory: ['Llave'] }
+    });
+    assert.ok(first);
+
+    const indexObject = Save.readJSON(Save.indexKey);
+    const originalIndex = JSON.stringify({
+        ...indexObject,
+        migration: { marker: 'conservar exactamente' },
+        extension: { revision: 3 }
+    }, null, 2) + '\n';
+    const originalActive = JSON.stringify({ id: first, marker: 'selección original' }, null, 2) + '\n';
+    localStorage.setItem(Save.indexKey, originalIndex);
+    localStorage.setItem(Save.activeKey, originalActive);
+
+    const originalDateNow = Date.now;
+    const originalRandom = Math.random;
+    const originalSetItem = localStorage.setItem.bind(localStorage);
+    const attemptedId = 'save-' + (123456789).toString(36) + '-' + Math.floor(0.5 * 1000000).toString(36);
+    let failActivationOnce = true;
+    Date.now = () => 123456789;
+    Math.random = () => 0.5;
+    localStorage.setItem = (key, value) => {
+        if (key === Save.activeKey && failActivationOnce) {
+            failActivationOnce = false;
+            originalSetItem(key, JSON.stringify({ id: 'seleccion-parcial' }));
+            return;
+        }
+        originalSetItem(key, value);
+    };
+
+    let created;
+    try {
+        created = Save.createSlot({ name: 'Darian' }, {
+            title: 'No debe quedar creada',
+            state: { inventory: ['Mapa'] }
+        });
+    } finally {
+        Date.now = originalDateNow;
+        Math.random = originalRandom;
+        localStorage.setItem = originalSetItem;
+    }
+
+    assert.equal(created, false);
+    assert.equal(localStorage.getItem(Save.indexKey), originalIndex);
+    assert.equal(localStorage.getItem(Save.activeKey), originalActive);
+    assert.equal(localStorage.getItem(Save.slotPrefix + attemptedId), null);
+    assert.deepEqual(Save.list().map(entry => entry.id), [first]);
+});
