@@ -2868,3 +2868,56 @@ Respaldos previos creados en la misma rama:
 - `main` permanece en `9ce666f64c219faba49adbf80392ee7b58a38d41`; no se ha modificado.
 - Las pruebas usan almacenamiento simulado. No se han leído ni modificado guardados reales del teléfono.
 - Siguen pendientes la validación en Chrome Android físico con copia aislada de una partida, la coordinación estricta de escrituras entre pestañas/dispositivos, la incorporación del fondo oficial de alta resolución y la prueba con `llama-server` real.
+
+
+## IDENTIDAD CANÓNICA DE ATHUN SIN FALSOS POSITIVOS — 30 DE NOVIEMBRE DE 2026
+
+### Auditoría previa
+- Se revisaron las ramas, los PR abiertos, la documentación y el estado de PR #4 antes de continuar el módulo de almacenamiento.
+- PR #4 sigue abierto y en borrador, con cabeza `05fb37aef40288e0e419819f0850cc98cd9b75cc`, `mergeable=false`, `mergeable_state=dirty`, 369 commits por delante y 73 por detrás de `main`, con 184 archivos modificados. Su cabeza no tiene check-runs ni estados publicados (0/0); el estado combinado `pending` no representa una prueba fallida. No se modifica PR #4 ni `main`.
+- PR #8 sigue abierto y en borrador. Su cabeza actual es `4a9b9bb9a78fb5fdbb500395f51740405e99cea8`. La comparación con la cabeza actual de integración indica 86 commits por delante y 7 por detrás; no se realiza rebase ni fusión automática.
+- `main` permanece en `9ce666f64c219faba49adbf80392ee7b58a38d41`.
+
+### Defectos detectados
+- `Save.isAthunInventoryEntry()` identificaba como Athun cualquier objeto cuyo campo de identidad contuviera la subcadena «athun». Eso podía borrar objetos legítimos como «Mapa de Athun» o «Carta para Athun» al normalizar una partida.
+- `Narrator.applyInventoryUpdates()` aplicaba la misma coincidencia amplia al impedir altas/bajas y al comprobar la presencia del grimorio. Un objeto que solo mencionara a Athun podía quedar indebidamente protegido como si fuera el propio libro.
+- `Session.addAction()` también usaba una búsqueda por subcadena para comprobar la presencia de Athun, en lugar de la identidad canónica compartida.
+- En la revisión anterior de `Save.createSlot()` se había detectado, además, que el rollback reconstruía el índice desde un objeto y no restauraba necesariamente su representación textual exacta si fallaba la activación de la partida recién creada.
+
+### Correcciones aplicadas
+- `Save.isAthunInventoryEntry()` ahora reconoce el ID canónico y sus variantes de copia con separadores, además de las etiquetas conocidas del grimorio; no clasifica como Athun cualquier nombre que simplemente lo mencione.
+- `Narrator.applyInventoryUpdates()` delega la comprobación de identidad en el mismo helper de Save para impedir la retirada/duplicación del grimorio sin bloquear objetos legítimos relacionados con él.
+- `Session.addAction()` usa ese helper común para comprobar que Athun está presente.
+- `Save.createSlot()` conserva el texto bruto del índice y, si falla la creación, lo restaura y verifica byte por byte; también verifica la retirada del registro incompleto y la restauración del puntero activo.
+- La primera ejecución del cambio de inventario detectó un error de ámbito: el helper local se había insertado en `filterCharacterUpdates()` en vez de `applyInventoryUpdates()`. La ejecución fallida se conservó como evidencia, se creó un respaldo exacto del narrador y se corrigió el ámbito antes de repetir CI.
+
+### Archivos, respaldos y commits
+- Archivos funcionales modificados: `app/js/core/save.js`, `app/js/game/narrator.js`, `app/js/game/session.js`, `tests/storage.test.js`.
+- Documento actualizado: `docs/MAESTRO_COSMOPOLIS.md`.
+- Respaldo exacto del primer incremento (rollback de creación): commit `d7f901a8599a0d3406ede17793f8df1330851688`, con copias de `save.js`, `storage.test.js` y este documento.
+- Código/prueba del rollback exacto: `a000f5ecd706ff95ce1e2bb67bc9f22285a170c4`.
+- Documentación del rollback y CI: `0fc2238cbd82e315617ec29c2537cf1e11131dae`.
+- Respaldo exacto previo al ajuste de identidad de Athun: `fffc904cd65b3d8fe5535ddcd84747ccf50669d5`, con copias de `save.js`, `narrator.js`, `session.js`, `storage.test.js` y este documento.
+- Código y dos regresiones de identidad: `383e226fa3a735dff8e2222c5d33dd29b17aa3e2`.
+- Respaldo exacto del narrador antes de corregir el ámbito del helper: `60a1aa8d11d70988dae0048ca25397a2cb4b4ddc`.
+- Corrección de ámbito: `4a9b9bb9a78fb5fdbb500395f51740405e99cea8`.
+
+### Pruebas y resultados
+- Regresión del rollback: simula un fallo tardío al activar la partida nueva y verifica que índice y puntero activo vuelven exactamente a sus textos originales, que el registro incompleto desaparece y que la partida anterior sigue disponible.
+- Regresión de normalización: mantiene «Mapa de Athun» y «Carta para Athun», elimina duplicados reconocidos del grimorio y conserva una sola representación canónica.
+- Regresión del narrador: permite entregar «Mapa de Athun» y adquirir «Carta para Athun» sin afectar a Athun.
+- CI del rollback exacto:
+  - Push [46394505711](https://github.com/crowley80/Cosmopolis/actions/runs/46394505711): 84/84 aprobadas, 0 fallos, 0 omitidas.
+  - Pull request [46394519758](https://github.com/crowley80/Cosmopolis/actions/runs/46394519758): 84/84 aprobadas, 0 fallos, 0 omitidas.
+- La primera ejecución del ajuste de identidad, [46395460852](https://github.com/crowley80/Cosmopolis/actions/runs/46395460852), detectó cuatro fallos por el helper fuera de ámbito; no se ocultó ni se dio por válida.
+- Tras crear respaldo y corregir el ámbito:
+  - Push [46395792700](https://github.com/crowley80/Cosmopolis/actions/runs/46395792700): **86/86 aprobadas, 0 fallos, 0 omitidas**.
+  - Pull request [46395804800](https://github.com/crowley80/Cosmopolis/actions/runs/46395804800): **86/86 aprobadas, 0 fallos, 0 omitidas**.
+  - En ambos flujos se completaron correctamente la comprobación de sintaxis JavaScript y la suite de almacenamiento/mundo compartido.
+
+### Estado y pendientes
+- PR #8 sigue abierto y en borrador; GitHub lo marca fusionable respecto de su base registrada, pero la comparación con la cabeza actual de integración muestra 86 commits por delante y 7 por detrás. No se ha rebasado ni fusionado.
+- PR #4 sigue abierto, en borrador y no fusionable, sin check-runs asociados a su cabeza actual.
+- `main` no se ha modificado.
+- Las pruebas usan almacenamiento simulado; no se han leído ni modificado guardados reales del teléfono.
+- Siguen pendientes la validación en Chrome Android físico con una copia aislada de una partida, la coordinación estricta de escrituras simultáneas entre pestañas/dispositivos, la incorporación del fondo oficial de alta resolución y la prueba con `llama-server` real.
