@@ -39,7 +39,7 @@ function createHarness(options = {}) {
         Save: {
             list: () => options.saves || [],
             getIndex: () => ({ saves: options.saves || [] }),
-            claimSessionLock: async () => options.sessionLock || ({ supported: false, acquired: true })
+            claimSessionLock: async () => options.sessionLock || ({ supported: true, acquired: true })
         },
         console,
         Date,
