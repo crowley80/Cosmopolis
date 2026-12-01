@@ -2303,7 +2303,7 @@ test('una sola pestaña mantiene el bloqueo exclusivo de la sesión hasta libera
     }
 });
 
-test('la sesión informa cuando Web Locks no está disponible sin alterar los guardados', async () => {
+test('bloquea la sesión cuando Web Locks no está disponible sin alterar los guardados', async () => {
     const originalNavigator = Object.getOwnPropertyDescriptor(global, 'navigator');
     Object.defineProperty(global, 'navigator', {
         configurable: true,
@@ -2321,7 +2321,7 @@ test('la sesión informa cuando Web Locks no está disponible sin alterar los gu
         };
         assert.deepEqual(await context.claimSessionLock(), {
             supported: false,
-            acquired: true
+            acquired: false
         });
         assert.equal(context.sessionLockHeld, false);
         assert.equal(localStorage.length, 0);
