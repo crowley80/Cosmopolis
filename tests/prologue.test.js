@@ -111,3 +111,15 @@ test('bloquea la interfaz si otra pestaña ya mantiene la sesión de Athun', asy
     assert.match(harness.app.innerHTML, /Athun ya está abierto en otra pestaña/);
     assert.match(harness.app.innerHTML, /Cierra la otra pestaña y vuelve a cargar esta página/);
 });
+
+
+test('bloquea la interfaz si el navegador no ofrece Web Locks', async () => {
+    const harness = createHarness({
+        sessionLock: { supported: false, acquired: false }
+    });
+
+    await harness.Athun.init();
+
+    assert.match(harness.app.innerHTML, /El navegador no puede proteger la partida/);
+    assert.match(harness.app.innerHTML, /Actualiza Chrome para continuar con una sesión segura/);
+});
