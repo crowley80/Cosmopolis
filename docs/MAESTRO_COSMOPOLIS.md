@@ -2972,3 +2972,13 @@ Respaldos previos creados en la misma rama:
 - `localStorage` sigue siendo el backend actual. La migración a IndexedDB requerirá un diseño separado, copia/validación del formato heredado, rollback y pruebas de compatibilidad; no se inicia en esta tanda.
 - La plantilla principal de alta resolución sigue pendiente de incorporación binaria a la rama visual. La descripción de PR #14 indica que el original de 1054 × 1492 px está verificado fuera de GitHub, mientras que la variante actualmente incluida es de 400 × 566 px. Mantener ese trabajo aislado del PR de almacenamiento.
 - No se han leído, migrado, sobrescrito ni eliminado guardados reales del teléfono.
+
+
+## AUDITORÍA DEL RECURSO VISUAL PRINCIPAL DE ALTA RESOLUCIÓN — 1 DE DICIEMBRE DE 2026
+
+- Se localizó en la Biblioteca del usuario el recurso oficial `athun-plantilla-principal-sin-rosas.webp`, en tres entradas idénticas. Las tres copias tienen el mismo SHA-256 `98e4f88f08e7b280bc21c333c95c760492ebef4d45ee23c6626f6044fefccf96`.
+- El archivo es WebP de **1054 × 1492 px** y **1.658.432 bytes**. Se inspeccionó visualmente y corresponde a la plantilla principal sin rosas: marco superior, zona narrativa amplia, separador ornamental, panel de escritura y barra inferior.
+- La plantilla secundaria en blanco `athun-papiro-universal.webp` se verificó a **1024 × 1535 px** y 316.424 bytes; ya figura como recurso separado en la rama visual PR #14.
+- No se debe sustituir la plantilla principal por `athun-papiro-interfaz.webp`: esa otra imagen de 1054 × 1492 px contiene textos e iconos de controles incrustados y podría duplicar los controles HTML. La plantilla correcta para reemplazar el recurso de baja resolución es `athun-plantilla-principal-sin-rosas.webp`.
+- No se ha sustituido todavía el binario de 400 × 566 px en GitHub. El conector disponible permite crear/actualizar archivos UTF-8 y blobs si se proporciona el contenido codificado; no expone una operación de carga binaria desde el archivo materializado. El entorno de contenedor tampoco tiene resolución de red hacia GitHub, por lo que no se ha podido realizar un `git push` alternativo.
+- No se altera PR #14, su CSS ni la navegación para evitar apuntar la interfaz a un recurso que aún no está publicado en la rama. El archivo original está materializado y verificado en el entorno de trabajo de esta sesión; la incorporación binaria queda pendiente de un canal de carga que conserve los bytes originales.
