@@ -7,6 +7,86 @@ const Save = {
     slotPrefix: 'athun_save_v1_',
     worldKey: 'athun_shared_world_v1',
 
+    // Una sola pestaña puede mantener abierta una sesión de juego por origen.
+    // Web Locks evita que dos pestañas lean y sobrescriban simultáneamente el mismo localStorage.
+    sessionLockName: 'athun-active-game-session-v1',
+    sessionLockPromise: null,
+    sessionLockController: null,
+    sessionLockRequest: null,
+    sessionLockHeld: false,
+
+    claimSessionLock() {
+        const lockManager = typeof navigator !== 'undefined' ? navigator.locks : null;
+        if (!lockManager || typeof lockManager.request !== 'function' ||
+            typeof AbortController !== 'function') {
+            // Compatibilidad: el juego sigue funcionando, pero el navegador no garantiza
+            // exclusión entre pestañas cuando Web Locks no está disponible.
+            return Promise.resolve({ supported: false, acquired: true });
+        }
+        if (this.sessionLockPromise) return this.sessionLockPromise;
+
+        const controller = new AbortController();
+        this.sessionLockController = controller;
+        this.sessionLockHeld = false;
+
+        this.sessionLockPromise = new Promise(resolve => {
+            let settled = false;
+            const finish = result => {
+                if (settled) return;
+                settled = true;
+                resolve(result);
+            };
+
+            let request;
+            try {
+                request = lockManager.request(
+                    this.sessionLockName,
+                    { mode: 'exclusive', ifAvailable: true, signal: controller.signal },
+                    lock => {
+                        if (!lock) {
+                            finish({ supported: true, acquired: false });
+                            return;
+                        }
+
+                        this.sessionLockHeld = true;
+                        finish({ supported: true, acquired: true });
+
+                        // Mantener el bloqueo mientras exista este documento.
+                        // El navegador lo libera al destruir el contexto; la señal también
+                        // permite liberar el bloqueo de forma determinista en las pruebas.
+                        return new Promise(release => {
+                            const releaseLock = () => release();
+                            if (controller.signal.aborted) releaseLock();
+                            else controller.signal.addEventListener('abort', releaseLock, { once: true });
+                        });
+                    }
+                );
+            } catch (error) {
+                finish({ supported: true, acquired: false, error });
+                return;
+            }
+
+            this.sessionLockRequest = Promise.resolve(request).catch(error => {
+                if (!settled) finish({ supported: true, acquired: false, error });
+                this.sessionLockHeld = false;
+            });
+        });
+
+        return this.sessionLockPromise;
+    },
+
+    releaseSessionLock() {
+        if (this.sessionLockController && !this.sessionLockController.signal.aborted) {
+            this.sessionLockController.abort();
+        }
+        const request = this.sessionLockRequest || Promise.resolve();
+        this.sessionLockController = null;
+        this.sessionLockPromise = null;
+        this.sessionLockRequest = null;
+        this.sessionLockHeld = false;
+        return request;
+    },
+
     emptyWorld() {
         return { locations: [], connections: [], entities: {}, facts: [], events: [], changes: [], relationships: {} };
     },
