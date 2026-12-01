@@ -268,6 +268,18 @@ const Athun = {
 
     async init() {
         const sessionLock = await Save.claimSessionLock();
+        if (!sessionLock.supported) {
+            const app = document.getElementById('app');
+            if (app) {
+                app.innerHTML = `
+                    <section class="welcome" role="alert">
+                        <h2>El navegador no puede proteger la partida</h2>
+                        <p>Actualiza Chrome para continuar con una sesión segura.</p>
+                    </section>
+                `;
+            }
+            return;
+        }
         if (!sessionLock.acquired) {
             const app = document.getElementById('app');
             if (app) {
