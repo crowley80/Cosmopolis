@@ -19,9 +19,9 @@ const Save = {
         const lockManager = typeof navigator !== 'undefined' ? navigator.locks : null;
         if (!lockManager || typeof lockManager.request !== 'function' ||
             typeof AbortController !== 'function') {
-            // Compatibilidad: el juego sigue funcionando, pero el navegador no garantiza
-            // exclusión entre pestañas cuando Web Locks no está disponible.
-            return Promise.resolve({ supported: false, acquired: true });
+            // Sin Web Locks no se puede garantizar una única pestaña escritora.
+            // Se bloquea la carga antes de leer, migrar o reparar partidas.
+            return Promise.resolve({ supported: false, acquired: false });
         }
         if (this.sessionLockPromise) return this.sessionLockPromise;
 
