@@ -1,6 +1,6 @@
 # ATHUN: EL GRIMORIO OSCURO — DOCUMENTO MAESTRO
 
-Última actualización: 12 de noviembre de 2026.
+Última actualización: 1 de diciembre de 2026.
 
 ## 1. IDENTIDAD DEL PROYECTO
 
@@ -16,14 +16,10 @@ Ruta:
 Servidor local:
 http://127.0.0.1:8080/index.html
 
-Cosmopolis es una aventura narrativa en la que el jugador crea un
-personaje y vive acontecimientos que dependen de su naturaleza,
-pasado, capacidades, personalidad y decisiones.
-
-El universo debe ser original, con personajes, lugares e historias
-propios.
-
-No cambiar el nombre Cosmopolis sin autorización del usuario.
+El nombre oficial y visible del videojuego es «Athun: el grimorio oscuro».
+El identificador técnico del repositorio GitHub y la carpeta local heredada
+siguen siendo `crowley80/Cosmopolis` y `~/storage/shared/Download/Cosmopolis`;
+no deben presentarse como el nombre activo del juego.
 
 ## 2. ENTORNO DE TRABAJO
 
@@ -2921,3 +2917,58 @@ Respaldos previos creados en la misma rama:
 - `main` no se ha modificado.
 - Las pruebas usan almacenamiento simulado; no se han leído ni modificado guardados reales del teléfono.
 - Siguen pendientes la validación en Chrome Android físico con una copia aislada de una partida, la coordinación estricta de escrituras simultáneas entre pestañas/dispositivos, la incorporación del fondo oficial de alta resolución y la prueba con `llama-server` real.
+
+
+## BLOQUEO EXCLUSIVO DE SESIÓN ENTRE PESTAÑAS — 1 DE DICIEMBRE DE 2026
+
+### Auditoría previa de repositorio y PR
+- Se volvió a leer este documento en la cabeza de la rama de almacenamiento y se comprobaron las ramas y propuestas abiertas antes de editar.
+- `main` permanece en `9ce666f64c219faba49adbf80392ee7b58a38d41`; no se ha modificado.
+- PR #4 sigue abierto y en borrador, dirigido a `main`. Su cabeza es `05fb37aef40288e0e419819f0850cc98cd9b75cc`, con 369 commits por delante, 73 por detrás y 184 archivos modificados. GitHub lo marca no fusionable. Su cabeza no tiene ejecuciones de workflow asociadas ni estados combinados publicados; no se interpreta esa ausencia como un fallo de pruebas.
+- PR #8 sigue abierto y en borrador, dirigido únicamente a `integration/athun-multisave-main-20261116`. La revisión de esta sesión termina en `f59cd9670d45f756cf5e42cc21902bb10bb085c2`; la comparación con la integración actual `05fb37aef40288e0e419819f0850cc98cd9b75cc` conserva una divergencia de siete commits por detrás. No se realiza rebase ni fusión automática.
+- PR #14 (interfaz) y PR #15 (atlas) siguen abiertos y en borrador; GitHub los marca fusionables respecto de sus bases registradas. Sus últimas ejecuciones consultadas fueron correctas: Visual preview #45363362688 y Athun storage tests #45354539068.
+- PR #11 y PR #12 siguen abiertos y en borrador, con estado no fusionable y sin ejecuciones de workflow asociadas a sus cabezas consultadas. No se incorporan a ciegas ni se mezclan con almacenamiento.
+- No se fusiona ningún PR ni se modifica `main`.
+
+### Problema abordado
+- El juego utiliza `localStorage`, que no ofrece transacciones compare-and-swap entre pestañas.
+- Dos pestañas del mismo origen podían iniciar simultáneamente, leer el mismo índice o registro y ejecutar escrituras independientes. Las comprobaciones y reversiones síncronas existentes no coordinaban dos contextos distintos.
+- Se evita presentar esta solución como una transacción de almacenamiento: es una política de escritor único por origen, no una migración a IndexedDB ni una sincronización entre dispositivos.
+
+### Corrección aplicada
+- `Save.claimSessionLock()` solicita un Web Lock exclusivo llamado `athun-active-game-session-v1`, con `ifAvailable`.
+- La pestaña que obtiene el bloqueo lo mantiene durante la vida del documento. El navegador libera el bloqueo al destruir el contexto; la señal de aborto se usa también para probar la liberación determinista.
+- `Athun.init()` espera el bloqueo antes de llamar a `Save.list()`, por lo que la migración, la recuperación y las reparaciones del índice no comienzan antes de obtener exclusividad.
+- Si otra pestaña ya tiene el bloqueo, la segunda no carga partidas ni habilita escrituras; muestra un aviso técnico para cerrar la otra pestaña y volver a cargar.
+- Si el navegador no ofrece Web Locks o no dispone de `AbortController`, el arranque se detiene de forma segura en lugar de continuar silenciosamente sin protección.
+- Se actualizan las versiones de caché de `save.js` y `app.js` en `index.html` para que una carga nueva reciba el código de coordinación.
+- No se han cambiado reglas del mundo, datos narrativos, inventarios ni el formato de los guardados.
+
+### Archivos, respaldos y commits
+- Archivos funcionales modificados: `app/js/core/save.js`, `app/js/app.js`, `index.html`, `tests/storage.test.js` y `tests/prologue.test.js`.
+- Se crearon y verificaron respaldos exactos antes de cada tanda:
+  - `app/js/core/save.js.bak-20261201-single-tab-lease`
+  - `app/js/app.js.bak-20261201-single-tab-lease`
+  - `tests/storage.test.js.bak-20261201-single-tab-lease`
+  - `index.html.bak-20261201-single-tab-lease`
+  - `docs/MAESTRO_COSMOPOLIS.md.bak-20261201-single-tab-lease`
+  - `tests/prologue.test.js.bak-20261201-single-tab-lease`
+  - respaldos posteriores `*-20261201-web-lock-fail-closed` y `tests/prologue.test.js.bak-20261201-web-lock-harness-v2`.
+- Commits de respaldo iniciales: `c609e947`, `6c354e45`, `89741c57`, `c150b7b6`, `61c067df`, `81d75fa3`.
+- Primer incremento: `2283453b` (Web Locks), `f27fc45e` (arranque de la interfaz), `83c22d78` (caché), `d199fb7b` (pruebas), `84107bb6` (harness del prólogo).
+- Política de bloqueo seguro y harness: respaldos `eaa05bf1`, `8e551425`, `3f449fca`, `6a4550cf`, `75a0d0cc`; código `bc2d0544`, `db2fe38c`, `555001b3`, `eacc168b`, `f59cd967`.
+
+### Pruebas y resultados
+- Se añadieron pruebas del bloqueo exclusivo entre dos contextos simulados, liberación y adquisición posterior, navegador sin Web Locks, bloqueo de la interfaz por otra pestaña y bloqueo por falta de soporte.
+- Primera ejecución [46609194559](https://github.com/crowley80/Cosmopolis/actions/runs/46609194559): sintaxis correcta; 1 fallo del harness del prólogo porque el doble de `Save` no implementaba el nuevo método y la prueba aún no esperaba la inicialización asíncrona. Se corrigió el harness; no se ocultó el fallo.
+- Ejecución [46609315751](https://github.com/crowley80/Cosmopolis/actions/runs/46609315751): sintaxis correcta y **89/89 pruebas aprobadas**, 0 fallos.
+- La primera revisión fail-closed, [46609953429](https://github.com/crowley80/Cosmopolis/actions/runs/46609953429), detectó otro defecto de fixture: el valor predeterminado del doble simulaba un navegador sin soporte. Se creó un respaldo y se corrigió el fixture.
+- Validación final [46610070161](https://github.com/crowley80/Cosmopolis/actions/runs/46610070161): sintaxis correcta y **90/90 pruebas aprobadas**, 0 fallos, 0 omitidas. Los pasos de comprobación de sintaxis y suite de almacenamiento terminaron correctamente.
+
+### Límites y pendientes
+- La prueba automatizada usa un Web Lock simulado. No demuestra todavía el comportamiento de `navigator.locks` en Chrome Android físico.
+- Antes de la integración visual final hay que comprobar en Android: una pestaña adquiere el bloqueo, una segunda queda bloqueada, y al cerrar la primera se puede recargar y adquirir el bloqueo desde la segunda.
+- El bloqueo es por origen/perfil del navegador. No sincroniza datos entre dispositivos ni reemplaza las transacciones de IndexedDB.
+- `localStorage` sigue siendo el backend actual. La migración a IndexedDB requerirá un diseño separado, copia/validación del formato heredado, rollback y pruebas de compatibilidad; no se inicia en esta tanda.
+- La plantilla principal de alta resolución sigue pendiente de incorporación binaria a la rama visual. La descripción de PR #14 indica que el original de 1054 × 1492 px está verificado fuera de GitHub, mientras que la variante actualmente incluida es de 400 × 566 px. Mantener ese trabajo aislado del PR de almacenamiento.
+- No se han leído, migrado, sobrescrito ni eliminado guardados reales del teléfono.
