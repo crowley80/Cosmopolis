@@ -266,7 +266,21 @@ const Athun = {
         });
     },
 
-    init() {
+    async init() {
+        const sessionLock = await Save.claimSessionLock();
+        if (!sessionLock.acquired) {
+            const app = document.getElementById('app');
+            if (app) {
+                app.innerHTML = `
+                    <section class="welcome" role="alert">
+                        <h2>Athun ya está abierto en otra pestaña</h2>
+                        <p>Cierra la otra pestaña y vuelve a cargar esta página.</p>
+                    </section>
+                `;
+            }
+            return;
+        }
+
         const saves = Save.list();
         if (saves.length) {
             this.showSaveSelection();
