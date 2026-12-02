@@ -2461,3 +2461,11 @@ En paralelo, se añadió a la fixture de la segunda interacción la frase que vi
 - Las nuevas comprobaciones de GitHub Actions quedan pendientes de ejecución tras publicar esta revisión.
 - La validación en Playwright, si pasa, seguirá siendo simulada: la comprobación táctil en Chrome Android físico permanece pendiente.
 - No se modifican `main`, los guardados, el prólogo aprobado, las reglas del motor ni la autoridad de estado del código frente a la IA.
+
+### Ajuste visual tras inspeccionar el artefacto Playwright — 2 de diciembre de 2026
+- La primera vista móvil confirmó el papiro universal vacío y los controles HTML textuales. La inspección del artefacto de escritorio detectó que el fondo del `body` se repetía en los márgenes exteriores del pergamino de aventura; se desactiva únicamente mientras existe `.adventure-screen`, conservando el papiro en inicio y pantallas secundarias.
+- La captura del selector reveló que el contenedor `.secondary-actions` aún conservaba un degradado y borde aunque sus botones ya fueran transparentes. Se eliminan también el fondo, borde y sombra del contenedor.
+- Se aumenta moderadamente la legibilidad del título, los metadatos y las cinco etiquetas inferiores, sin añadir iconos ni cajas.
+- Playwright se amplía para verificar que el fondo del `body` no se repite en escritorio, que el selector mantiene el papiro universal y que la barra secundaria no dibuja tarjetas.
+- La primera versión de la corrección superó Playwright en las ejecuciones [46847921073](https://github.com/crowley80/Cosmopolis/actions/runs/46847921073) y [46847935279](https://github.com/crowley80/Cosmopolis/actions/runs/46847935279). La nueva tanda de remates queda pendiente de su propia ejecución CI.
+- No se ha realizado validación táctil en Chrome Android físico.
