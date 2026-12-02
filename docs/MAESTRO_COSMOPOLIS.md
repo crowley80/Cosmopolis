@@ -2437,3 +2437,27 @@ En paralelo, se añadió a la fixture de la segunda interacción la frase que vi
 - La plantilla principal que sigue versionada en esta rama continúa siendo la variante reducida de **400 × 566 px**. El original WebP de **1054 × 1492 px** se ha verificado localmente dentro de `athun-fondo-alta-resolucion-sin-rosas.zip`, pero todavía no está incorporado al repositorio: el canal de escritura GitHub disponible aquí solo admite contenido textual/base64 y no ofrece transferencia binaria directa desde el archivo local. No se sustituye por una conversión ni se declara integrada.
 - Las pruebas Playwright usan Chromium móvil simulado; no sustituyen la revisión táctil en Chrome Android físico.
 - PR #14 permanece abierta y en borrador, dirigida a `integration/athun-multisave-main-20261116`. No se fusiona ni se modifica `main`.
+
+## CORRECCIÓN DE PLANTILLA: PAPIRO UNIVERSAL VACÍO Y CONTROLES TEXTUALES — 2 DE DICIEMBRE DE 2026
+
+### Auditoría del recurso
+- Se inspeccionaron visualmente los dos WebP materializados en esta sesión.
+- `athun-plantilla-principal-sin-rosas.webp` (1054 × 1492 px, 1.658.432 bytes, SHA-256 `98e4f88f08e7b280bc21c333c95c760492ebef4d45ee23c6626f6044fefccf96`) contiene textos, iconos, botón «Enviar» y controles dibujados. Por tanto, **no es la base vacía autorizada para la interfaz actual** y no debe usarse como fondo de aventura.
+- `athun-papiro-universal.webp` (1024 × 1535 px, 316.424 bytes, SHA-256 `c992dcf5611afef4626939ef3624c8e59896435532582d67bf011b6fa667ff7a`) es el pergamino vacío, sin textos, botones, iconos ni rectángulos. Su Git blob SHA `5862eee02319e98b1bc745f04c67143bf1d39afd` coincide exactamente con el recurso ya versionado en la rama visual; no fue necesario recomprimirlo ni volver a subirlo.
+- Esta comprobación corrige y deja sin efecto la nota anterior que proponía usar la plantilla con controles impresos en la pantalla de aventura.
+
+### Corrección aplicada en PR #14
+- La pantalla de aventura utiliza ahora `app/assets/athun-papiro-universal.webp` como fondo, igual que las pantallas secundarias.
+- Los controles inferiores muestran las etiquetas HTML «Pista», «Historial», «Mapa», «Inventario» y «Opciones»; los SVG y símbolos decorativos quedan ocultos.
+- El botón «Enviar» vuelve a mostrar texto HTML y mantiene fondo, borde y sombra transparentes.
+- Se elimina visualmente el espacio reservado a la pluma y se mantiene el campo de acción sin rectángulo.
+- La acción actual, metadatos, zonas narrativas, paneles de herramientas y formularios secundarios quedan sin tarjetas ni fondos rectangulares; el contenido se superpone directamente al papiro.
+- Se conserva el color granate `#8f1f24` para el título y el foco textual.
+- Se actualiza la versión de caché CSS en `index.html`.
+- Se amplía Playwright para comprobar el fondo universal, las cinco etiquetas visibles, el texto «Enviar», ausencia de iconos/recuadros y transparencia del panel del mapa.
+
+### Respaldos y validación
+- Se crearon respaldos exactos antes de modificar `app/css/style.css`, `.github/workflows/visual-preview.yml`, `index.html` y este documento, con sufijo `20261202-universal-blank-text-only`.
+- Las nuevas comprobaciones de GitHub Actions quedan pendientes de ejecución tras publicar esta revisión.
+- La validación en Playwright, si pasa, seguirá siendo simulada: la comprobación táctil en Chrome Android físico permanece pendiente.
+- No se modifican `main`, los guardados, el prólogo aprobado, las reglas del motor ni la autoridad de estado del código frente a la IA.
