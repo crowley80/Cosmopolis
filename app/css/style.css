@@ -1596,3 +1596,204 @@ body.athun-secondary-mode {
   text-decoration-color:#8f1f24;
   text-underline-offset:3px;
 }
+
+
+/* ATHUN — una única base de papiro vacía; todo el contenido y los controles son HTML textual. */
+body,
+body.athun-secondary-mode {
+  background-color:#26180f !important;
+  background-image:url('../assets/athun-papiro-universal.webp') !important;
+  background-position:center center !important;
+  background-repeat:no-repeat !important;
+  background-size:100% 100% !important;
+  background-attachment:fixed !important;
+}
+.adventure-screen {
+  background-color:#d8b477 !important;
+  background-image:url('../assets/athun-papiro-universal.webp') !important;
+  background-position:center center !important;
+  background-repeat:no-repeat !important;
+  background-size:100% 100% !important;
+}
+.adventure-screen::before,
+.adventure-screen::after {
+  content:none !important;
+  display:none !important;
+}
+.adventure-screen .compass,
+.adventure-screen .quill-inkwell {
+  display:none !important;
+}
+.main-header,
+.welcome,
+footer,
+.manuscript-header,
+.manuscript-meta,
+.story-panel,
+.narrative-panel,
+.story-entry,
+.player-panel,
+.manuscript-toolbar,
+.tool-panel,
+.tool-panel-heading,
+.tool-panel-content,
+#app.athun-secondary-screen > .secondary-scroll > .character-creation {
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+.main-header h1,
+#app.athun-secondary-screen > .main-header h1,
+.wordmark h1 {
+  color:#8f1f24 !important;
+  text-shadow:none !important;
+}
+.adventure-screen .current-action {
+  margin:0 0 1rem;
+  padding:0;
+  color:#321b0b;
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+.player-panel form {
+  grid-template-columns:minmax(0,1fr) auto !important;
+  gap:8px !important;
+  padding-left:0 !important;
+  padding-right:0 !important;
+}
+.player-panel textarea {
+  color:#321b0b !important;
+  background:transparent !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  outline:0 !important;
+}
+.player-panel textarea:focus {
+  text-decoration:underline;
+  text-decoration-color:#8f1f24;
+  text-underline-offset:3px;
+}
+.player-panel form > button {
+  min-width:44px !important;
+  min-height:44px !important;
+  padding:4px 8px !important;
+  color:#8f1f24 !important;
+  background:transparent !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  font-family:inherit;
+  font-size:clamp(.78rem,3vw,.95rem) !important;
+  line-height:1.2;
+  text-shadow:none !important;
+}
+.player-panel form > button:focus-visible {
+  outline:0 !important;
+  background:transparent !important;
+  text-decoration:underline;
+  text-decoration-color:#8f1f24;
+  text-underline-offset:3px;
+}
+.manuscript-toolbar {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:0;
+  padding:2px;
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+.manuscript-toolbar .toolbar-divider {
+  display:none !important;
+}
+.manuscript-toolbar .toolbar-button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+  min-height:44px;
+  padding:4px 2px;
+  color:#321b0b !important;
+  background:transparent !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  font-family:inherit;
+  font-size:clamp(.62rem,2.7vw,.88rem) !important;
+  font-weight:normal;
+  line-height:1.15;
+  text-align:center;
+  text-decoration:none;
+  text-shadow:none !important;
+}
+.manuscript-toolbar .toolbar-button svg,
+.manuscript-toolbar .toolbar-button > span[aria-hidden="true"] {
+  display:none !important;
+}
+.manuscript-toolbar .toolbar-button > span:last-child {
+  position:static !important;
+  width:auto !important;
+  height:auto !important;
+  margin:0 !important;
+  padding:0 !important;
+  overflow:visible !important;
+  clip-path:none !important;
+  white-space:normal !important;
+  border:0 !important;
+}
+.manuscript-toolbar .toolbar-button:focus-visible {
+  outline:0 !important;
+  text-decoration:underline;
+  text-decoration-color:#8f1f24;
+  text-underline-offset:3px;
+}
+.tool-overlay {
+  background:transparent !important;
+  backdrop-filter:none !important;
+}
+.tool-panel {
+  background:transparent !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+}
+.tool-panel-heading,
+.tool-panel-content {
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+.character-creation,
+#app.athun-secondary-screen > .secondary-scroll > .character-creation,
+fieldset {
+  background:transparent !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+}
+.character-creation input,
+.character-creation textarea,
+.character-creation select {
+  color:#321b0b;
+  background:transparent !important;
+  border:0 !important;
+  border-bottom:1px solid rgba(75,43,18,.58) !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+}
+#app.athun-secondary-screen > .secondary-actions button {
+  min-height:44px;
+  color:#321b0b !important;
+  background:transparent !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+}
+#app.athun-secondary-screen > .secondary-actions button:focus-visible {
+  outline:0 !important;
+  text-decoration:underline;
+  text-decoration-color:#8f1f24;
+  text-underline-offset:3px;
+}
