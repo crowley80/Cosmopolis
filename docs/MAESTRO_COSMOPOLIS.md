@@ -2434,7 +2434,7 @@ En paralelo, se añadió a la fixture de la segunda interacción la frase que vi
 - El artefacto [14906055077](https://github.com/crowley80/Cosmopolis/actions/runs/45362935347) contiene las capturas móvil, escritorio y selector. La inspección de esas capturas confirma el título rojo y el botón de continuación integrado como texto en el pergamino.
 
 ### Pendientes que no se dan por resueltos
-- La plantilla principal que sigue versionada en esta rama continúa siendo la variante reducida de **400 × 566 px**. El original WebP de **1054 × 1492 px** se ha verificado localmente dentro de `athun-fondo-alta-resolucion-sin-rosas.zip`, pero todavía no está incorporado al repositorio: el canal de escritura GitHub disponible aquí solo admite contenido textual/base64 y no ofrece transferencia binaria directa desde el archivo local. No se sustituye por una conversión ni se declara integrada.
+- Nota supersedida por la auditoría del 2 de diciembre de 2026: el WebP de 1054 × 1492 px contiene controles impresos y no es la base vacía aprobada. La pantalla de aventura y las pantallas secundarias utilizan `app/assets/athun-papiro-universal.webp` (1024 × 1535 px), cuyo blob original ya está incluido en esta rama sin recomprimirlo.
 - Las pruebas Playwright usan Chromium móvil simulado; no sustituyen la revisión táctil en Chrome Android físico.
 - PR #14 permanece abierta y en borrador, dirigida a `integration/athun-multisave-main-20261116`. No se fusiona ni se modifica `main`.
 
