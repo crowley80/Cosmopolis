@@ -1797,3 +1797,40 @@ fieldset {
   text-decoration-color:#8f1f24;
   text-underline-offset:3px;
 }
+
+
+/* ATHUN — remates del papiro universal: márgenes de escritorio y pantallas secundarias sin tarjetas. */
+body:has(.adventure-screen) {
+  background-color:#1b1009 !important;
+  background-image:none !important;
+  background-attachment:initial !important;
+}
+.adventure-screen .world-response,
+.adventure-screen .player-heading {
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+.wordmark h1 {
+  font-size:clamp(1rem,4.2vw,1.25rem);
+}
+.manuscript-meta {
+  font-size:clamp(.62rem,2.4vw,.8rem) !important;
+}
+.manuscript-toolbar .toolbar-button {
+  font-size:clamp(.72rem,3.2vw,1rem) !important;
+}
+#app.athun-secondary-screen > .secondary-scroll,
+#app.athun-secondary-screen > .secondary-actions {
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+#app.athun-secondary-screen > .secondary-actions button {
+  color:#321b0b !important;
+  background:transparent !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  font-size:clamp(.78rem,3vw,1rem) !important;
+}
