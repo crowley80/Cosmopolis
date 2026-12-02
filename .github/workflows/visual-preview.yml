@@ -111,12 +111,17 @@ jobs:
                 toolbarLabelFontSize:style(toolbarLabel).fontSize, toolbarLabelClipPath:style(toolbarLabel).clipPath,
                 toolbarButtonBackground:style(toolbarButton).backgroundColor, toolbarButtonBorder:style(toolbarButton).borderTopWidth,
                 adventureBackground:style(adventureScreen).backgroundImage,
+                bodyBackground:style(document.body).backgroundImage,
+                titleFontSize:style(title).fontSize, metaFontSize:style(meta).fontSize,
                 currentActionBackground, currentActionBorder,
                 storyOverflow:style(story).overflowY
               };
             });
             assert.ok(overlayMetrics.title.right <= overlayMetrics.meta.x + 2, 'El título y los metadatos no deben solaparse');
             assert.ok(overlayMetrics.adventureBackground.includes('athun-papiro-universal.webp'), 'La aventura debe usar el papiro universal vacío');
+            assert.equal(overlayMetrics.bodyBackground, 'none', 'La aventura no debe repetir otro papiro en los márgenes de escritorio');
+            assert.ok(parseFloat(overlayMetrics.titleFontSize) >= 15, 'El título granate debe conservar un tamaño legible');
+            assert.ok(parseFloat(overlayMetrics.metaFontSize) >= 9, 'La ubicación y el momento deben seguir siendo legibles');
             assert.ok(!overlayMetrics.adventureBackground.includes('athun-plantilla-principal-sin-rosas.webp'), 'La aventura no debe usar la plantilla antigua con controles impresos');
             assert.equal(overlayMetrics.inputBackground, 'rgba(0, 0, 0, 0)', 'El campo debe dejar visible el papiro, sin panel de fondo');
             assert.equal(overlayMetrics.inputBorder, '0px', 'El campo no debe dibujar un rectángulo');
@@ -125,7 +130,7 @@ jobs:
             assert.equal(overlayMetrics.sendBorder, '0px', 'Enviar no debe tener marco rectangular');
             assert.equal(overlayMetrics.toolbarIconDisplay, 'none', 'La barra debe ser exclusivamente textual');
             assert.equal(overlayMetrics.toolbarLabelPosition, 'static', 'Las etiquetas de navegación deben permanecer en el flujo visible');
-            assert.ok(parseFloat(overlayMetrics.toolbarLabelFontSize) > 0, 'Las etiquetas de navegación deben ser legibles');
+            assert.ok(parseFloat(overlayMetrics.toolbarLabelFontSize) >= 11.5, 'Las etiquetas de navegación deben ser legibles en móvil');
             assert.equal(overlayMetrics.toolbarLabelClipPath, 'none', 'Las etiquetas no deben quedar recortadas ni ocultas');
             assert.equal(overlayMetrics.toolbarButtonBackground, 'rgba(0, 0, 0, 0)', 'Los accesos inferiores no deben tener panel de fondo');
             assert.equal(overlayMetrics.toolbarButtonBorder, '0px', 'Los accesos inferiores no deben tener recuadros');
@@ -624,6 +629,8 @@ jobs:
             const desktopContinue = desktopPage.locator('[data-load-save]').first();
             if (await desktopContinue.count()) await desktopContinue.click();
             await desktopPage.locator('.adventure-screen').waitFor();
+            const desktopBodyBackground = await desktopPage.evaluate(() => getComputedStyle(document.body).backgroundImage);
+            assert.equal(desktopBodyBackground, 'none', 'El fondo de escritorio debe mostrar un único pergamino centrado');
             const desktopWidth = await desktopPage.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
             assert.ok(desktopWidth.document <= desktopWidth.viewport, 'La interfaz de escritorio no debe desbordarse horizontalmente');
             assert.equal(desktopErrors.length, 0, 'No deben producirse errores JavaScript en escritorio: ' + desktopErrors.join('; '));
@@ -679,6 +686,15 @@ jobs:
             assert.equal(continueStoryStyle.outlineStyle, 'none', 'Continuar esta historia no debe tener contorno rectangular');
             assert.equal(continueStoryStyle.textDecorationLine, 'underline', 'El foco debe seguir siendo visible mediante subrayado textual');
             assert.ok(continueStoryStyle.minHeight >= 44, 'El botón sin marco debe conservar una zona táctil de al menos 44 px');
+            const secondaryActionsStyle = await desktopPage.locator('#app.athun-secondary-screen > .secondary-actions').evaluate(element => {
+              const style = getComputedStyle(element);
+              return { background:style.backgroundColor, border:style.borderTopWidth, shadow:style.boxShadow };
+            });
+            assert.equal(secondaryActionsStyle.background, 'rgba(0, 0, 0, 0)', 'La barra de acciones del selector no debe tener un panel rectangular');
+            assert.equal(secondaryActionsStyle.border, '0px', 'La barra de acciones del selector no debe tener borde');
+            assert.equal(secondaryActionsStyle.shadow, 'none', 'La barra de acciones del selector no debe tener sombra');
+            const selectorBodyBackground = await desktopPage.evaluate(() => getComputedStyle(document.body).backgroundImage);
+            assert.ok(selectorBodyBackground.includes('athun-papiro-universal.webp'), 'El selector debe conservar el papiro universal vacío');
             await desktopPage.screenshot({ path: 'artifacts/cosmopolis-save-selector.png', fullPage: true });
             await desktopPage.locator('[data-load-save="' + slotIds.ari + '"]').click();
             const ariState = await desktopPage.evaluate(() => Save.load());
