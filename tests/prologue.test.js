@@ -12,7 +12,11 @@ function createHarness(options = {}) {
         getItem(key) { return values.has(key) ? values.get(key) : null; },
         setItem(key, value) { values.set(String(key), String(value)); }
     };
-    const app = { innerHTML: '' };
+    const app = {
+        innerHTML: '',
+        classList: { toggle() {} }
+    };
+    const body = { classList: { toggle() {} } };
     let continueHandler = null;
     const continueButton = {
         addEventListener(event, handler) {
@@ -20,6 +24,7 @@ function createHarness(options = {}) {
         }
     };
     const document = {
+        body,
         getElementById(id) {
             if (id === 'app') return app;
             if (id === 'continueFromPrologue') return continueButton;
@@ -33,7 +38,8 @@ function createHarness(options = {}) {
         localStorage,
         Save: {
             list: () => options.saves || [],
-            getIndex: () => ({ saves: options.saves || [] })
+            getIndex: () => ({ saves: options.saves || [] }),
+            claimSessionLock: async () => options.sessionLock || ({ supported: true, acquired: true })
         },
         console,
         Date,
@@ -55,6 +61,8 @@ function createHarness(options = {}) {
 
 test('presenta el prólogo aprobado y registra que ya se mostró al continuar', () => {
     const harness = createHarness();
+    // Esta prueba verifica el prólogo; la composición secundaria se valida por separado.
+    harness.Athun.prepareSecondaryLayout = () => {};
     let formShown = 0;
     harness.Athun.showForm = () => { formShown += 1; };
 
@@ -69,25 +77,49 @@ test('presenta el prólogo aprobado y registra que ya se mostró al continuar', 
     assert.equal(formShown, 1);
 });
 
-test('solo muestra el prólogo en una instalación nueva y lo omite si ya hay partidas', () => {
+test('solo muestra el prólogo en una instalación nueva y lo omite si ya hay partidas', async () => {
     const fresh = createHarness();
     let freshPrologue = 0;
     fresh.Athun.showPrologue = () => { freshPrologue += 1; };
     fresh.Athun.showForm = () => {};
-    fresh.Athun.init();
+    await fresh.Athun.init();
     assert.equal(freshPrologue, 1);
 
     const returning = createHarness({ introSeen: true });
     let returningForm = 0;
     returning.Athun.showForm = () => { returningForm += 1; };
     returning.Athun.showPrologue = () => { throw new Error('No debe repetirse el prólogo'); };
-    returning.Athun.init();
+    await returning.Athun.init();
     assert.equal(returningForm, 1);
 
     const existing = createHarness({ saves: [{ id: 'legacy-save' }] });
     let selectionShown = 0;
     existing.Athun.showSaveSelection = () => { selectionShown += 1; };
     existing.Athun.showPrologue = () => { throw new Error('No debe mostrarse a una instalación existente'); };
-    existing.Athun.init();
+    await existing.Athun.init();
     assert.equal(selectionShown, 1);
+});
+
+
+test('bloquea la interfaz si otra pestaña ya mantiene la sesión de Athun', async () => {
+    const harness = createHarness({
+        sessionLock: { supported: true, acquired: false }
+    });
+
+    await harness.Athun.init();
+
+    assert.match(harness.app.innerHTML, /Athun ya está abierto en otra pestaña/);
+    assert.match(harness.app.innerHTML, /Cierra la otra pestaña y vuelve a cargar esta página/);
+});
+
+
+test('bloquea la interfaz si el navegador no ofrece Web Locks', async () => {
+    const harness = createHarness({
+        sessionLock: { supported: false, acquired: false }
+    });
+
+    await harness.Athun.init();
+
+    assert.match(harness.app.innerHTML, /El navegador no puede proteger la partida/);
+    assert.match(harness.app.innerHTML, /Actualiza Chrome para continuar con una sesión segura/);
 });
