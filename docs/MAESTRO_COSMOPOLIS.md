@@ -2313,3 +2313,13 @@ La normalización de partidas ya eliminaba las entradas de inventario cuyo texto
 - Sigue pendiente la prueba táctil real en Chrome para Android físico. Las pruebas automatizadas de navegador no la sustituyen.
 
 No se han leído, migrado, sobrescrito ni eliminado guardados del dispositivo.
+
+
+## INTEGRACIÓN DE ENSAYO DE MIGRACIÓN TRANSACCIONAL — 8 DE DICIEMBRE DE 2026
+
+- Rama aislada: `integration/athun-storage-atomicity-20261208`, creada desde `05fb37aef40288e0e419819f0850cc98cd9b75cc`. No modifica `main` ni actualiza PR #4.
+- Portados selectivamente `app/js/core/save.js`, `app/js/game/session.js`, `tests/storage.test.js` y `tests/prologue.test.js` desde `222dff7eb5c4699ef1af692ffbfdfd27ef9806c6` de PR #8. Los siete commits divergentes respecto a la base histórica de PR #8 solo afectan `app/css/style.css` y `app/js/app.js`; ninguno de esos dos archivos se reemplazó.
+- El workflow de almacenamiento se habilitó para ejecutar también al hacer push a esta rama. Se busca validar migración heredada, rollback/reintento, integridad de índice, publicación coherente del mundo, aislamiento de partidas y permanencia de Athun.
+- Se crearon respaldos exactos antes de modificar cada archivo funcional y el propio documento maestro, con sufijo `bak-20261208-storage-atomicity-integration`.
+- Esta sesión no ejecutó Node ni Playwright localmente. La validación queda pendiente de GitHub Actions sobre esta rama; no se presume resultado.
+- No se han leído, migrado, sobrescrito ni eliminado guardados reales. No se ha fusionado ningún PR y `main` permanece intacta. La prueba táctil en Chrome Android sigue pendiente.
