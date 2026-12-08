@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feat/athun-multisave-world
+      - integration/athun-storage-atomicity-20261208
     paths:
       - 'app/js/**'
       - 'tests/**'
