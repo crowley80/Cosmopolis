@@ -2323,3 +2323,12 @@ No se han leído, migrado, sobrescrito ni eliminado guardados del dispositivo.
 - Se crearon respaldos exactos antes de modificar cada archivo funcional y el propio documento maestro, con sufijo `bak-20261208-storage-atomicity-integration`.
 - Esta sesión no ejecutó Node ni Playwright localmente. La validación queda pendiente de GitHub Actions sobre esta rama; no se presume resultado.
 - No se han leído, migrado, sobrescrito ni eliminado guardados reales. No se ha fusionado ningún PR y `main` permanece intacta. La prueba táctil en Chrome Android sigue pendiente.
+
+
+### Resultado CI de la integración de ensayo — 8 de diciembre de 2026
+
+- GitHub Actions «Athun storage tests», ejecución **48019191854** (run 981), commit de código/configuración `899e08ae9c68ffd08822d05c08ce105f6eae18ff`: job `storage-tests` completado con conclusión `success`.
+- La comprobación de sintaxis JavaScript terminó correctamente.
+- `node --test tests/*.test.js`: **74/74 pruebas aprobadas**, 0 fallos, 0 canceladas y 0 omitidas. Incluye regresiones de migración, rollback/reintento, integridad de índice, publicación global coherente y protección de Athun.
+- El resultado corresponde a la revisión de código probada antes del commit documental `c16039097201ea0d4d78b357c6d606e143c3ee3d`; ese commit solo añade esta actualización documental y su respaldo, no modifica código ejecutable.
+- No se ejecutó Playwright ni prueba táctil Android en esta tanda. Web Locks todavía no se ha portado a esta rama: queda como incremento separado para integrar con `app.js` sin perder los siete commits visuales.
