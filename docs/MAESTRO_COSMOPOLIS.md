@@ -2332,3 +2332,16 @@ No se han leído, migrado, sobrescrito ni eliminado guardados del dispositivo.
 - `node --test tests/*.test.js`: **74/74 pruebas aprobadas**, 0 fallos, 0 canceladas y 0 omitidas. Incluye regresiones de migración, rollback/reintento, integridad de índice, publicación global coherente y protección de Athun.
 - El resultado corresponde a la revisión de código probada antes del commit documental `c16039097201ea0d4d78b357c6d606e143c3ee3d`; ese commit solo añade esta actualización documental y su respaldo, no modifica código ejecutable.
 - No se ejecutó Playwright ni prueba táctil Android en esta tanda. Web Locks todavía no se ha portado a esta rama: queda como incremento separado para integrar con `app.js` sin perder los siete commits visuales.
+
+
+### Integración aislada de exclusividad de sesión — 10 de diciembre de 2026
+
+- Rama de ensayo creada desde `integration/athun-storage-atomicity-20261208`: `integration/athun-storage-lock-20261210`.
+- Se portaron selectivamente `sessionLockName`, `claimSessionLock()` y `releaseSessionLock()` desde la rama de almacenamiento, sin reemplazar el resto de `save.js`.
+- `Athun.init()` ahora adquiere el bloqueo antes de llamar a `Save.list()`, leer/migrar registros o mostrar el selector. Si Web Locks no está disponible o otra pestaña conserva el bloqueo, la aplicación muestra un aviso y no inicializa datos.
+- Se preservó el `init()` propio de la rama de ensayo, incluido `setSecondaryScreen(true)` y su tratamiento de migración fallida; no se sustituyó el resto de `app.js`.
+- Se añadieron las dos regresiones Web Locks existentes en la rama fuente: exclusividad/liberación y bloqueo seguro cuando la API no está disponible.
+- Respaldos exactos creados antes de modificar los cuatro archivos: `app/js/core/save.js.bak-20261210-storage-lock`, `app/js/app.js.bak-20261210-storage-lock`, `tests/storage.test.js.bak-20261210-storage-lock` y `docs/MAESTRO_COSMOPOLIS.md.bak-20261210-storage-lock`.
+- No se modificaron `index.html`, CSS, recursos gráficos, prólogo ni guardados reales.
+- **Validación pendiente:** esta ejecución no dispone de runtime Node/Playwright para ejecutar las suites localmente. Se espera CI de GitHub Actions sobre esta rama; hasta que termine, no se atribuye ningún resultado de pruebas a esta revisión.
+- La prueba táctil en Chrome Android físico sigue pendiente. No se ha fusionado ningún PR ni se ha modificado `main`.
