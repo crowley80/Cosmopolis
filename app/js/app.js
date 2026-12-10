@@ -309,7 +309,31 @@ const Athun = {
         });
     },
 
-    init() {
+    async init() {
+        const sessionLock = await Save.claimSessionLock();
+        if (!sessionLock.supported) {
+            this.setSecondaryScreen(true);
+            const app = document.getElementById('app');
+            if (app) app.innerHTML = `
+                <section class="welcome" role="alert">
+                    <h2>El navegador no puede proteger la partida</h2>
+                    <p>Actualiza Chrome para continuar con una sesión segura.</p>
+                </section>
+            `;
+            return;
+        }
+        if (!sessionLock.acquired) {
+            this.setSecondaryScreen(true);
+            const app = document.getElementById('app');
+            if (app) app.innerHTML = `
+                <section class="welcome" role="alert">
+                    <h2>Athun ya está abierto en otra pestaña</h2>
+                    <p>Cierra la otra pestaña y vuelve a cargar esta página.</p>
+                </section>
+            `;
+            return;
+        }
+
         const saves = Save.list();
         if (saves.length) {
             this.showSaveSelection();
