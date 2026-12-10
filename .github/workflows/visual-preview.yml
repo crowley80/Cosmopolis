@@ -1,7 +1,7 @@
 name: Visual preview
 on:
   push:
-    branches: [main]
+    branches: [main, integration/athun-storage-lock-20261210]
     paths:
       - 'app/**'
       - 'index.html'
