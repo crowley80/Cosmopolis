@@ -72,7 +72,18 @@ jobs:
             await page.goto('http://127.0.0.1:8080/index.html', { waitUntil: 'networkidle' });
             const continueSave = page.locator('[data-load-save]').first();
             if (await continueSave.count()) await continueSave.click();
-            await page.locator('.adventure-screen').waitFor();
+            try {
+    await page.locator('.adventure-screen').waitFor({ timeout: 10000 });
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => ({
+      secureContext: window.isSecureContext,
+      locksAvailable: Boolean(navigator.locks && navigator.locks.request),
+      appText: document.querySelector('#app')?.innerText || '',
+      appMarkup: document.querySelector('#app')?.innerHTML.slice(0, 2500) || ''
+    }));
+    console.error('ATHUN STARTUP DIAGNOSTIC:', JSON.stringify(diagnostic));
+    throw error;
+  }
 
             // Prueba real del panel de mapa y su primer nodo (posición actual).
             await page.locator('#openMap').click();
