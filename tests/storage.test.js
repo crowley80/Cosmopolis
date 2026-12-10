@@ -1821,3 +1821,97 @@ test('restaura la selección anterior si la verificación de activación devuelv
     assert.equal(Save.load().character.name, 'Ariadna');
     assert.equal(Save.list().length, 2);
 });
+
+
+// Regresiones Web Locks portadas selectivamente desde la rama de almacenamiento.
+test('una sola pestaña mantiene el bloqueo exclusivo de la sesión hasta liberarlo', async () => {
+    const originalNavigator = Object.getOwnPropertyDescriptor(global, 'navigator');
+
+    class FakeLockManager {
+        constructor() { this.held = new Set(); }
+        request(name, options, callback) {
+            if (this.held.has(name) && options.ifAvailable) {
+                return Promise.resolve().then(() => callback(null));
+            }
+            if (this.held.has(name)) return Promise.reject(new Error('Bloqueo ocupado'));
+            this.held.add(name);
+            return Promise.resolve()
+                .then(() => callback({ name }))
+                .finally(() => this.held.delete(name));
+        }
+    }
+
+    Object.defineProperty(global, 'navigator', {
+        configurable: true,
+        writable: true,
+        value: { locks: new FakeLockManager() }
+    });
+
+    const makeContext = () => ({
+        ...Save,
+        sessionLockPromise: null,
+        sessionLockController: null,
+        sessionLockRequest: null,
+        sessionLockHeld: false
+    });
+
+    try {
+        const firstTab = makeContext();
+        const secondTab = makeContext();
+
+        assert.deepEqual(await firstTab.claimSessionLock(), {
+            supported: true,
+            acquired: true
+        });
+        assert.deepEqual(await secondTab.claimSessionLock(), {
+            supported: true,
+            acquired: false
+        });
+
+        await firstTab.releaseSessionLock();
+
+        const thirdTab = makeContext();
+        assert.deepEqual(await thirdTab.claimSessionLock(), {
+            supported: true,
+            acquired: true
+        });
+        await thirdTab.releaseSessionLock();
+    } finally {
+        if (originalNavigator) {
+            Object.defineProperty(global, 'navigator', originalNavigator);
+        } else {
+            delete global.navigator;
+        }
+    }
+});
+
+test('bloquea la sesión cuando Web Locks no está disponible sin alterar los guardados', async () => {
+    const originalNavigator = Object.getOwnPropertyDescriptor(global, 'navigator');
+    Object.defineProperty(global, 'navigator', {
+        configurable: true,
+        writable: true,
+        value: {}
+    });
+
+    try {
+        const context = {
+            ...Save,
+            sessionLockPromise: null,
+            sessionLockController: null,
+            sessionLockRequest: null,
+            sessionLockHeld: false
+        };
+        assert.deepEqual(await context.claimSessionLock(), {
+            supported: false,
+            acquired: false
+        });
+        assert.equal(context.sessionLockHeld, false);
+        assert.equal(localStorage.length, 0);
+    } finally {
+        if (originalNavigator) {
+            Object.defineProperty(global, 'navigator', originalNavigator);
+        } else {
+            delete global.navigator;
+        }
+    }
+});
