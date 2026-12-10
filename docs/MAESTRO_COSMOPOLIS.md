@@ -2357,3 +2357,12 @@ No se han leído, migrado, sobrescrito ni eliminado guardados del dispositivo.
 
 - También se habilitó `integration/athun-storage-lock-20261210` en los filtros `push` y `pull_request` de `.github/workflows/visual-preview.yml`, para que el cambio de inicialización no quede validado solo por pruebas unitarias. Respaldo: `.github/workflows/visual-preview.yml.bak-20261210-lock-preview`.
 - El workflow visual ejecutará Chromium móvil simulado y escritorio; no equivale a la prueba táctil física en Android.
+
+
+### Corrección del harness de prólogo tras integrar Web Locks — 10 de diciembre de 2026
+
+- La primera ejecución CI de esta rama (48506533255, run 982) detectó 75/76 pruebas aprobadas. La única regresión estaba en tests/prologue.test.js: su doble de Save no implementaba claimSessionLock() y el test trataba Athun.init() como síncrono.
+- Se actualizó el harness para devolver un bloqueo adquirido simulado y esperar la inicialización asíncrona en los tres escenarios (instalación nueva, retorno y partidas existentes).
+- La sintaxis JavaScript sí había pasado en esa ejecución. No se modificó el prólogo de producción.
+- Respaldo exacto del harness: tests/prologue.test.js.bak-20261210-web-lock-harness. Respaldo documental: docs/MAESTRO_COSMOPOLIS.md.bak-20261210-prologue-harness.
+- Se espera la nueva ejecución CI; el fallo anterior queda registrado y no se presenta como validación aprobada.
