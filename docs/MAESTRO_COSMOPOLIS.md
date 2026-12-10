@@ -2345,3 +2345,11 @@ No se han leído, migrado, sobrescrito ni eliminado guardados del dispositivo.
 - No se modificaron `index.html`, CSS, recursos gráficos, prólogo ni guardados reales.
 - **Validación pendiente:** esta ejecución no dispone de runtime Node/Playwright para ejecutar las suites localmente. Se espera CI de GitHub Actions sobre esta rama; hasta que termine, no se atribuye ningún resultado de pruebas a esta revisión.
 - La prueba táctil en Chrome Android físico sigue pendiente. No se ha fusionado ningún PR ni se ha modificado `main`.
+
+
+### Habilitación explícita de CI para la rama Web Locks — 10 de diciembre de 2026
+
+- La comprobación posterior detectó que `.github/workflows/athun-storage-tests.yml` solo incluía la rama anterior en su filtro de eventos `push`; por ello, no se había iniciado ninguna ejecución en la rama nueva.
+- Se añadió `integration/athun-storage-lock-20261210` al filtro de ramas del workflow, sin alterar los comandos ni las suites.
+- Respaldos exactos previos: `.github/workflows/athun-storage-tests.yml.bak-20261210-lock-trigger` y `docs/MAESTRO_COSMOPOLIS.md.bak-20261210-lock-trigger`.
+- La actualización del workflow debe disparar ahora la suite de almacenamiento en esta rama. El resultado queda pendiente de consultar; no se presume éxito.
