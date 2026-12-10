@@ -2353,3 +2353,7 @@ No se han leído, migrado, sobrescrito ni eliminado guardados del dispositivo.
 - Se añadió `integration/athun-storage-lock-20261210` al filtro de ramas del workflow, sin alterar los comandos ni las suites.
 - Respaldos exactos previos: `.github/workflows/athun-storage-tests.yml.bak-20261210-lock-trigger` y `docs/MAESTRO_COSMOPOLIS.md.bak-20261210-lock-trigger`.
 - La actualización del workflow debe disparar ahora la suite de almacenamiento en esta rama. El resultado queda pendiente de consultar; no se presume éxito.
+
+
+- También se habilitó `integration/athun-storage-lock-20261210` en los filtros `push` y `pull_request` de `.github/workflows/visual-preview.yml`, para que el cambio de inicialización no quede validado solo por pruebas unitarias. Respaldo: `.github/workflows/visual-preview.yml.bak-20261210-lock-preview`.
+- El workflow visual ejecutará Chromium móvil simulado y escritorio; no equivale a la prueba táctil física en Android.
