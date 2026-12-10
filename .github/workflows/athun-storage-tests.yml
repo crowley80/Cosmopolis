@@ -6,6 +6,7 @@ on:
       - main
       - feat/athun-multisave-world
       - integration/athun-storage-atomicity-20261208
+      - integration/athun-storage-lock-20261210
     paths:
       - 'app/js/**'
       - 'tests/**'
