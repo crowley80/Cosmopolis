@@ -2366,3 +2366,12 @@ No se han leído, migrado, sobrescrito ni eliminado guardados del dispositivo.
 - La sintaxis JavaScript sí había pasado en esa ejecución. No se modificó el prólogo de producción.
 - Respaldo exacto del harness: tests/prologue.test.js.bak-20261210-web-lock-harness. Respaldo documental: docs/MAESTRO_COSMOPOLIS.md.bak-20261210-prologue-harness.
 - Se espera la nueva ejecución CI; el fallo anterior queda registrado y no se presenta como validación aprobada.
+
+
+### Resultado de regresiones Web Locks — 10 de diciembre de 2026
+
+- GitHub Actions «Athun storage tests», ejecución **48506679023**: **76/76 pruebas aprobadas**, 0 fallos; sintaxis JavaScript correcta. Incluye las dos regresiones de exclusividad y liberación de Web Locks, junto con las 74 pruebas anteriores.
+- La ejecución previa **48506533255** detectó la incompatibilidad del harness de prólogo con el nuevo arranque asíncrono (75/76); se corrigió el doble de Save y el test ahora espera init(). La ejecución posterior es la que acredita el resultado 76/76.
+- La ejecución **48506672059** corresponde al respaldo intermedio creado antes de la corrección del harness y falló por la misma causa; no representa el estado final del código.
+- Playwright móvil/escritorio, ejecución **48506596264**, seguía en curso al registrar esta nota. No se declara aprobada hasta consultar su conclusión.
+- PR #4 continúa abierta, en borrador, no fusionable y sin check-runs asociados a su SHA `05fb37aef40288e0e419819f0850cc98cd9b75cc`. No se fusiona ni se modifica `main`.
