@@ -37,6 +37,7 @@ function createHarness(options = {}) {
         window: {},
         localStorage,
         Save: {
+            claimSessionLock: async () => ({ supported: true, acquired: true }),
             list: () => options.saves || [],
             getIndex: () => ({ saves: options.saves || [] })
         },
@@ -76,25 +77,25 @@ test('presenta el prólogo aprobado y registra que ya se mostró al continuar', 
     assert.equal(formShown, 1);
 });
 
-test('solo muestra el prólogo en una instalación nueva y lo omite si ya hay partidas', () => {
+test('solo muestra el prólogo en una instalación nueva y lo omite si ya hay partidas', async () => {
     const fresh = createHarness();
     let freshPrologue = 0;
     fresh.Athun.showPrologue = () => { freshPrologue += 1; };
     fresh.Athun.showForm = () => {};
-    fresh.Athun.init();
+    await fresh.Athun.init();
     assert.equal(freshPrologue, 1);
 
     const returning = createHarness({ introSeen: true });
     let returningForm = 0;
     returning.Athun.showForm = () => { returningForm += 1; };
     returning.Athun.showPrologue = () => { throw new Error('No debe repetirse el prólogo'); };
-    returning.Athun.init();
+    await returning.Athun.init();
     assert.equal(returningForm, 1);
 
     const existing = createHarness({ saves: [{ id: 'legacy-save' }] });
     let selectionShown = 0;
     existing.Athun.showSaveSelection = () => { selectionShown += 1; };
     existing.Athun.showPrologue = () => { throw new Error('No debe mostrarse a una instalación existente'); };
-    existing.Athun.init();
+    await existing.Athun.init();
     assert.equal(selectionShown, 1);
 });
