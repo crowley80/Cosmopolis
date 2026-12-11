@@ -2375,3 +2375,17 @@ No se han leído, migrado, sobrescrito ni eliminado guardados del dispositivo.
 - La ejecución **48506672059** corresponde al respaldo intermedio creado antes de la corrección del harness y falló por la misma causa; no representa el estado final del código.
 - Playwright móvil/escritorio, ejecución **48506596264**, seguía en curso al registrar esta nota. No se declara aprobada hasta consultar su conclusión.
 - PR #4 continúa abierta, en borrador, no fusionable y sin check-runs asociados a su SHA `05fb37aef40288e0e419819f0850cc98cd9b75cc`. No se fusiona ni se modifica `main`.
+
+
+### Auditoría de integración Web Locks y vista Playwright — 11 de diciembre de 2026
+
+- Revisión realizada sobre la rama `integration/athun-storage-lock-20261210`, cuya referencia consultada apunta a `9b4e152a835786dcec2ca1abbe2806702aa7fd9a`. El último commit visible en la secuencia reciente es un respaldo previo a documentar el diagnóstico; no se atribuyen cambios funcionales a ese commit.
+- PR #4 sigue abierta y en borrador, con cabeza consultada `05fb37aef40288e0e419819f0850cc98cd9b75cc`, base `main`, y GitHub informa `mergeable=false`. La consulta de ejecuciones por ese SHA no devolvió workflows asociados. No se fusionó ni modificó.
+- PR #8: cabeza `8b075c93945f7621243eeae6377bda529b046b01`, base `integration/athun-multisave-main-20261116`; abierta, borrador, GitHub informa fusionable.
+- PR #14: cabeza `f050e23d4e96967acaf1197d5b9510cccd168d1c`; abierta, borrador, fusionable.
+- PR #15: cabeza `a6bf6f57f2ec20f0a01e2bc3a7ba5db9b86b8fe9`; abierta, borrador, fusionable.
+- La ejecución de almacenamiento **48506679023** terminó correctamente sobre el commit `d4e9bd73ad80db209b011a46161389d74cf344e1`. El documento registra 76/76 pruebas aprobadas y el detalle del job confirma sintaxis y suite de almacenamiento satisfactorias.
+- La ejecución visual más reciente consultada, **48506933662**, terminó en fallo sobre `fe2f040ea76ea637ffb95d5ef93a3920927ca60d`. Falló el paso «Render adventure on mobile and desktop»; el servidor local y la instalación de Chromium/Playwright sí terminaron correctamente. La ejecución posterior no ha producido capturas.
+- Se inspeccionaron `visual-preview.yml`, `index.html`, `app.js` y `save.js`. El workflow espera que aparezca `.adventure-screen` después de abrir la partida de prueba. El registro de job accesible no expone el texto de consola de ese paso; por tanto, no se atribuye la causa a Web Locks, al fixture ni al selector sin el log detallado.
+- El workflow visual contiene ahora un diagnóstico de `isSecureContext`, disponibilidad de `navigator.locks` y contenido inicial de `#app`, pero la ejecución que lo incluye también falló. El siguiente paso es recuperar el mensaje de diagnóstico/log detallado o reproducirlo en un runner que permita ver stdout, antes de cambiar producción.
+- No se modificaron archivos de código, recursos, prólogo ni guardados. No se fusionó ninguna propuesta y `main` permanece intacta. La prueba táctil en Chrome Android físico sigue pendiente.
