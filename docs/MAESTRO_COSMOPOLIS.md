@@ -2389,3 +2389,18 @@ No se han leído, migrado, sobrescrito ni eliminado guardados del dispositivo.
 - Se inspeccionaron `visual-preview.yml`, `index.html`, `app.js` y `save.js`. El workflow espera que aparezca `.adventure-screen` después de abrir la partida de prueba. El registro de job accesible no expone el texto de consola de ese paso; por tanto, no se atribuye la causa a Web Locks, al fixture ni al selector sin el log detallado.
 - El workflow visual contiene ahora un diagnóstico de `isSecureContext`, disponibilidad de `navigator.locks` y contenido inicial de `#app`, pero la ejecución que lo incluye también falló. El siguiente paso es recuperar el mensaje de diagnóstico/log detallado o reproducirlo en un runner que permita ver stdout, antes de cambiar producción.
 - No se modificaron archivos de código, recursos, prólogo ni guardados. No se fusionó ninguna propuesta y `main` permanece intacta. La prueba táctil en Chrome Android físico sigue pendiente.
+
+### Diagnóstico preciso del fallo de arranque visual — 12 de diciembre de 2026
+
+Se recuperó el log completo del job `mobile-preview` de la ejecución **48506933662** (commit probado `fe2f040ea76ea637ffb95d5ef93a3920927ca60d`). El diagnóstico emitido por la propia página fue:
+
+- `isSecureContext: true`.
+- `navigator.locks.request` disponible.
+- La aplicación mostró «Athun ya está abierto en otra pestaña» antes de que Playwright pudiera encontrar `.adventure-screen`.
+- El paso de arranque agotó su espera de 10 segundos; el servidor, Node, Chromium y Playwright sí se prepararon correctamente.
+
+Esto descarta como causa inmediata la falta de contexto seguro o la ausencia de Web Locks. La evidencia apunta a que la petición `ifAvailable` no obtuvo el bloqueo (contención efectiva o una adquisición previa todavía viva); el log no identifica qué documento/petición lo retuvo. No se debe cambiar la política de exclusividad ni permitir una segunda pestaña escritora para hacer pasar la prueba.
+
+**Siguiente diagnóstico técnico:** instrumentar en el harness la identidad del documento, el número de llamadas a `Athun.init()` y el estado `Save.sessionLockHeld`; comprobar si existe una inicialización duplicada o una petición anterior que no se libera. Reproducir primero con una sola página y después con dos contextos del mismo origen. Solo tras identificar el ciclo de vida exacto se modificará producción o el fixture.
+
+No se modificó código ejecutable en esta revisión. La suite de almacenamiento 76/76 de la ejecución **48506679023** sigue siendo evidencia válida para el commit que ejecutó esa suite, pero no valida el arranque visual. La revisión visual 48506933662 falló y no produjo capturas. PR #4 sigue abierta/en borrador; para su SHA `05fb37aef40288e0e419819f0850cc98cd9b75cc` no se encontraron ejecuciones `pull_request` ni estados combinados. No se fusionó ningún PR, no se cambió `main` ni se tocaron guardados reales. La prueba táctil física en Chrome Android sigue pendiente.
