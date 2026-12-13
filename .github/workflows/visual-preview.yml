@@ -69,6 +69,36 @@ jobs:
             }, { character, adventure });
             const page = await context.newPage();
             page.on('pageerror', error => console.error('PAGE ERROR:', error.message));
+            // Instrumentación exclusiva del runner: no modifica el código de producción.
+            await page.addInitScript(() => {
+              const manager = navigator.locks;
+              if (!manager || typeof manager.request !== 'function') return;
+              const original = manager.request.bind(manager);
+              const trace = [];
+              Object.defineProperty(window, '__athunLockTrace', { value: trace, configurable: false });
+              Object.defineProperty(manager, 'request', {
+                configurable: true,
+                value: function(name, options, callback) {
+                  trace.push({ event: 'request', name, mode: options && options.mode, ifAvailable: options && options.ifAvailable });
+                  const wrapped = typeof callback === 'function' ? lock => {
+                    trace.push({ event: 'callback', name, acquired: Boolean(lock) });
+                    return callback(lock);
+                  } : callback;
+                  try {
+                    return Promise.resolve(original(name, options, wrapped)).then(value => {
+                      trace.push({ event: 'resolved', name });
+                      return value;
+                    }, error => {
+                      trace.push({ event: 'rejected', name, errorName: error && error.name, message: String(error) });
+                      throw error;
+                    });
+                  } catch (error) {
+                    trace.push({ event: 'thrown', name, errorName: error && error.name, message: String(error) });
+                    throw error;
+                  }
+                }
+              });
+            });
             await page.goto('http://127.0.0.1:8080/index.html', { waitUntil: 'networkidle' });
             const continueSave = page.locator('[data-load-save]').first();
             if (await continueSave.count()) await continueSave.click();
