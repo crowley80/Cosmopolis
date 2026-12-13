@@ -109,7 +109,10 @@ jobs:
                 secureContext: window.isSecureContext,
                 locksAvailable: Boolean(navigator.locks && navigator.locks.request),
                 appText: document.querySelector('#app')?.innerText || '',
-                appMarkup: document.querySelector('#app')?.innerHTML.slice(0, 2500) || ''
+                appMarkup: document.querySelector('#app')?.innerHTML.slice(0, 2500) || '',
+                lockTrace: window.__athunLockTrace || [],
+                visibility: document.visibilityState,
+                pageUrl: location.href
               }));
               console.error('ATHUN STARTUP DIAGNOSTIC:', JSON.stringify(diagnostic));
               throw error;
