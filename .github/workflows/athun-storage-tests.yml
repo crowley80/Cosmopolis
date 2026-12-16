@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - work/athun-atlas-case-storage-lock-20261216
       - feat/athun-multisave-world
       - integration/athun-storage-atomicity-20261208
       - integration/athun-storage-lock-20261210
