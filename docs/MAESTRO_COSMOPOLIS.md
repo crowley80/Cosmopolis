@@ -2418,3 +2418,15 @@ No se modificó código ejecutable en esta revisión. La suite de almacenamiento
 - **Pruebas:** no se ejecutó Node ni Playwright localmente. La instrumentación está pendiente de una ejecución nueva de GitHub Actions; no se declara corregido el fallo.
 - El archivo `app.js` de esta rama todavía contiene los SVG decorativos de brújulas y barra inferior del diseño anterior. PR #14 contiene la composición textual revisada, pero no se ha incorporado aquí. Por tanto, la interfaz oficial aún no está consolidada en esta rama.
 - No se modificaron `save.js`, `app.js`, partidas guardadas ni recursos. No se fusionó ningún PR ni se modificó `main`. La prueba táctil física en Chrome Android sigue pendiente.
+
+
+### Conservación de mayúsculas y acentos en el atlas — 16 de diciembre de 2026
+
+- Rama aislada: `work/athun-atlas-case-storage-lock-20261216`, creada desde `integration/athun-storage-lock-20261210`; no se modifica `main` ni se actualiza PR #4.
+- Portada selectivamente la corrección de PR #15 en `app/js/game/map.js`: los nombres originales de ubicaciones personales se conservan para presentación; las claves en minúsculas se usan únicamente para identidad y deduplicación.
+- Añadida regresión en `tests/map.test.js` para nombres con Á y Ñ que aún no figuran en el mundo compartido, verificando estado y ausencia de duplicados.
+- El harness de prólogo de la rama ya contenía el ajuste necesario; se conserva sin cambios.
+- Habilitado el workflow de almacenamiento para esta rama.
+- Se crearon respaldos exactos de los cuatro archivos antes de modificarlos, con sufijo `.bak-20261216-atlas-case`.
+- **Pruebas pendientes de CI** en esta rama; no se declara aprobado el cambio hasta que finalice GitHub Actions. No se ejecutó Node/Playwright localmente.
+- No se tocaron `save.js`, `app.js`, la plantilla, el narrador ni guardados reales. La validación táctil Android sigue pendiente.
