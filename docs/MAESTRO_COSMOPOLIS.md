@@ -2430,3 +2430,15 @@ No se modificó código ejecutable en esta revisión. La suite de almacenamiento
 - Se crearon respaldos exactos de los cuatro archivos antes de modificarlos, con sufijo `.bak-20261216-atlas-case`.
 - **Pruebas pendientes de CI** en esta rama; no se declara aprobado el cambio hasta que finalice GitHub Actions. No se ejecutó Node/Playwright localmente.
 - No se tocaron `save.js`, `app.js`, la plantilla, el narrador ni guardados reales. La validación táctil Android sigue pendiente.
+
+
+### Validación CI de la rama atlas + almacenamiento — 17 de diciembre de 2026
+
+- La rama `work/athun-atlas-case-storage-lock-20261216` apunta al commit documental `5bbe6efafd252323d2d225ca17c0d535f5d0bddc`; el cambio funcional de atlas está en `207abbd579632786ce2ec06f576d9d52bc88de57`, con regresión en `a79f11f2979ba0e33a3ac7f3aca14b97fe0bbcf4` y activación del workflow en `0c9fd7f03bff40a3fcbe0c5a5e6bd3699be4a39f`.
+- GitHub Actions «Athun storage tests», ejecución **49758247973**, commit probado `0c9fd7f03bff40a3fcbe0c5a5e6bd3699be4a39f`: **77/77 pruebas aprobadas**, 0 fallos, 0 omitidas. El job también completó la comprobación de sintaxis JavaScript.
+- El log del job enumera 77 pruebas; incluye la regresión del atlas con Á/Ñ, protección de Athun, aislamiento y persistencia del mundo, migración/recuperación y exclusividad Web Locks. La advertencia deprecada de `punycode` y el aviso de Node 20 de algunas acciones no hicieron fallar el job.
+- El resultado valida el código en el commit de workflow indicado; el commit documental posterior no ha sido ejecutado por esa suite. No es una validación de Playwright ni de interacción táctil.
+- PR #15 continúa abierta y en borrador, cabeza `a6bf6f57f2ec20f0a01e2bc3a7ba5db9b86b8fe9`, base `integration/athun-multisave-main-20261116`. La rama de ensayo actual incorpora selectivamente la corrección del atlas, pero no se ha fusionado PR #15.
+- PR #4 sigue abierta/en borrador, cabeza `05fb37aef40288e0e419819f0850cc98cd9b75cc`, base `main`, y GitHub informa `mergeable=false`. No se encontraron cambios de estado ni autorización para fusionarla; no se modifica `main`.
+- Playwright de la integración Web Locks continúa pendiente: las ejecuciones visuales más recientes del 13 de diciembre fallaron al esperar `.adventure-screen`. La causa raíz del bloqueo del navegador no está demostrada. La prueba táctil en Chrome Android físico y la validación del modelo local Qwen siguen pendientes.
+- Archivos modificados en esta actualización: únicamente `docs/MAESTRO_COSMOPOLIS.md`. Respaldo exacto previo: `docs/MAESTRO_COSMOPOLIS.md.bak-20261217-atlas-ci`. No se tocaron código, guardados ni otros respaldos.
