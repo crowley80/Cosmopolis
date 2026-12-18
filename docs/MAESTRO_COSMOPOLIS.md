@@ -2442,3 +2442,50 @@ No se modificó código ejecutable en esta revisión. La suite de almacenamiento
 - PR #4 sigue abierta/en borrador, cabeza `05fb37aef40288e0e419819f0850cc98cd9b75cc`, base `main`, y GitHub informa `mergeable=false`. No se encontraron cambios de estado ni autorización para fusionarla; no se modifica `main`.
 - Playwright de la integración Web Locks continúa pendiente: las ejecuciones visuales más recientes del 13 de diciembre fallaron al esperar `.adventure-screen`. La causa raíz del bloqueo del navegador no está demostrada. La prueba táctil en Chrome Android físico y la validación del modelo local Qwen siguen pendientes.
 - Archivos modificados en esta actualización: únicamente `docs/MAESTRO_COSMOPOLIS.md`. Respaldo exacto previo: `docs/MAESTRO_COSMOPOLIS.md.bak-20261217-atlas-ci`. No se tocaron código, guardados ni otros respaldos.
+
+
+## AUDITORÍA DE REPOSITORIO Y RECONCILIACIÓN DOCUMENTAL — 18 DE DICIEMBRE DE 2026
+
+Esta entrada prevalece sobre los encabezados de fecha antiguos del documento, que se conservan como historial y no deben interpretarse como estado actual.
+
+### Referencias verificadas
+- Rama de ensayo activa: `work/athun-atlas-case-storage-lock-20261216`.
+- Cabeza al iniciar esta auditoría: `899fb0c9ac576830bb98b4d3dc20b716af26e71b`.
+- Base de integración: `integration/athun-storage-lock-20261210`, cabeza `39d17b4a9703fddb0e291945d87b03a6700965f2`.
+- Comparación GitHub: la rama de ensayo está 10 commits por delante y 0 por detrás de esa base. Los cambios propios incluyen la corrección del atlas, pruebas, workflow y respaldos; no se ha integrado ni reescrito la base.
+- `main` permanece en `9ce666f64c219faba49adbf80392ee7b58a38d41`; no se ha modificado.
+
+### Pruebas acreditadas
+- GitHub Actions «Athun storage tests», ejecución 49758247973, terminó con `conclusion=success` sobre el commit de código `0c9fd7f03bff40a3fcbe0c5a5e6bd3699be4a39f`.
+- El historial de esta rama registra 77/77 pruebas aprobadas en esa ejecución. El commit documental posterior no fue el commit ejecutado por esa prueba.
+- Esta ejecución acredita la suite Node de almacenamiento/mapa y la comprobación de sintaxis definida en el workflow. No acredita Playwright, Chrome Android físico ni el modelo local Qwen.
+
+### PR #4: comprobación obligatoria
+- PR #4 sigue abierta y en borrador, base `main`, cabeza `05fb37aef40288e0e419819f0850cc98cd9b75cc`.
+- GitHub devuelve `mergeable=false`.
+- Consultas directas de ejecuciones para ese SHA: 0 eventos `push`, 0 eventos `pull_request`; check-runs: 0.
+- La descripción de PR contiene resultados históricos de pruebas, pero no son comprobaciones asociadas a la cabeza actual. No se debe presentar ese historial como CI vigente.
+- No hay autorización para fusionar PR #4 ni modificar `main`; no se ha hecho ninguna de las dos cosas.
+
+### Propuestas abiertas y alcance
+- La consulta de PR abiertas devuelve, entre otras, #4, #8, #14 y #15, además de propuestas visuales #6, #7, #9, #10, #11 y #12 y PR #1/#3. Todas permanecen sin fusionar en esta auditoría.
+- PR #14 contiene trabajo de composición móvil que debe compararse selectivamente con la rama de almacenamiento antes de integrar archivos compartidos.
+- PR #15 aporta la corrección de conservación de topónimos que ya fue portada selectivamente a esta rama; la PR original sigue abierta. No copiar de nuevo sus cambios.
+- No se ha modificado código de producción en esta auditoría.
+
+### Discrepancia documental corregida
+El documento conservaba en su cabecera «Última actualización: 12 de noviembre de 2026», pese a contener entradas posteriores. Se conserva el historial sin reescribirlo y se añade esta entrada como estado vigente. La identidad del juego, el prólogo aprobado, la revelación gradual, la interfaz textual y las restricciones de Athun continúan regidos por las decisiones posteriores registradas en este documento y en el contexto de proyecto; las descripciones antiguas incompatibles son históricas.
+
+### Respaldo y archivos
+- Antes de editar se creó el respaldo exacto `docs/MAESTRO_COSMOPOLIS.md.bak-20261218-repository-audit`.
+- El respaldo se creó en el commit `1da89ffdbd7c95e39225d68c56f485c1af177d3d`.
+- Esta entrada modifica únicamente `docs/MAESTRO_COSMOPOLIS.md`; no se alteran guardados ni archivos `.bak` preexistentes.
+
+### Pendientes reales
+1. Diagnosticar y corregir el arranque de Playwright/Web Locks con una traza fiable; la causa raíz del fallo visual sigue sin demostrarse.
+2. Integrar de forma selectiva la composición de PR #14 sobre la rama de almacenamiento, con respaldo y pruebas de regresión.
+3. Ejecutar nuevamente la suite de almacenamiento y Playwright en la misma revisión.
+4. Validar táctilmente en Chrome Android físico antes de una integración final dependiente de esa interfaz.
+5. Validar la conexión con Qwen local y mantener la autoridad del código sobre estado, inventario, atlas, hechos y consecuencias confirmadas.
+
+No se afirma que exista ejecución continua entre sesiones.
