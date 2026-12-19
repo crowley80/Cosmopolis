@@ -2489,3 +2489,33 @@ El documento conservaba en su cabecera «Última actualización: 12 de noviembre
 5. Validar la conexión con Qwen local y mantener la autoridad del código sobre estado, inventario, atlas, hechos y consecuencias confirmadas.
 
 No se afirma que exista ejecución continua entre sesiones.
+
+
+## AUDITORÍA DE REPOSITORIO Y PR #4 — 19 DE DICIEMBRE DE 2026
+
+### Estado de referencias
+- La rama de trabajo `work/athun-atlas-case-storage-lock-20261216` apunta al commit `cf3ae4f76a70d22fe1e6177df41b61e9a0795feb` al iniciar esta auditoría.
+- La rama base `integration/athun-storage-lock-20261210` apunta a `39d17b4a9703fddb0e291945d87b03a6700965f2`. La comparación de historial registrada previamente en el documento permanece en 10 commits por delante y 0 por detrás; no se ha rebasado ni fusionado ninguna rama.
+- `main` permanece en `9ce666f64c219faba49adbf80392ee7b58a38d41`.
+
+### PR #4: nueva comprobación de cabeza y actividad
+- PR #4 sigue abierta, en borrador, base `main`, cabeza `integration/athun-multisave-main-20261116` en SHA `05fb37aef40288e0e419819f0850cc98cd9b75cc`; GitHub informa `mergeable=false`.
+- Las consultas actuales de GitHub Actions para ese SHA devuelven 0 ejecuciones de evento `pull_request` y 0 de evento `push`. No hay CI vigente acreditado para esa cabeza.
+- La lista de commits asociada a la PR contiene trabajo narrativo y de mundo posterior a las primeras anotaciones: memoria y vínculo de Athun, separación entre conocimiento personal y mundo compartido, validación de localizaciones narrativas, descubrimientos estacionarios, atlas con muchas ubicaciones, guardado transaccional y presencia contextual de personajes. Esto amplía el alcance que debe revisarse antes de cualquier decisión; no se debe tratar la PR como si solo contuviera la primera implementación de multisave.
+- PR #8, #14 y #15 siguen abiertas y en borrador, con cabezas respectivamente `8b075c9`, `f050e23` y `a6bf6f5`. PR #15 aporta la corrección de nombres del atlas ya portada selectivamente a esta rama; no duplicar ese cambio.
+
+### Validación acreditada y límites
+- La única ejecución de almacenamiento visible para la rama de trabajo es GitHub Actions **49758247973**, con conclusión `success`, ejecutada sobre el commit de código `0c9fd7f03bff40a3fcbe0c5a5e6bd3699be4a39f`: 77/77 pruebas según el registro histórico. El commit documental `cf3ae4f...` no fue el SHA ejecutado por esa suite.
+- No aparece una ejecución visual posterior que acredite Playwright en esta rama. El bloqueo de arranque descrito en entradas anteriores permanece pendiente de diagnóstico; la suite simulada de Web Locks no sustituye la prueba de navegador real.
+- No se ejecutó código local en esta auditoría y no se atribuyen resultados nuevos de pruebas.
+
+### Protección y decisiones
+- Antes de editar este documento se creó el respaldo exacto `docs/MAESTRO_COSMOPOLIS.md.bak-20261219-pr4-audit`.
+- Esta entrada modifica únicamente `docs/MAESTRO_COSMOPOLIS.md`; no se tocaron código, guardados ni otros respaldos.
+- No se fusionó PR alguna, no se cambió `main` ni se alteró el estado de ninguna partida.
+
+### Siguiente trabajo
+1. Obtener y comparar el diff completo de PR #14 con la rama de almacenamiento, especialmente los cambios compartidos en `app.js`, HTML y CSS, antes de portar nada.
+2. Reproducir Web Locks con una y dos páginas Playwright y capturar la traza desde el contexto de prueba; no debilitar exclusividad.
+3. Tras cada integración selectiva, ejecutar almacenamiento y navegador en la misma revisión.
+4. Mantener pendiente la prueba táctil en Chrome Android físico y la validación del modelo Qwen local.
