@@ -2519,3 +2519,39 @@ No se afirma que exista ejecución continua entre sesiones.
 2. Reproducir Web Locks con una y dos páginas Playwright y capturar la traza desde el contexto de prueba; no debilitar exclusividad.
 3. Tras cada integración selectiva, ejecutar almacenamiento y navegador en la misma revisión.
 4. Mantener pendiente la prueba táctil en Chrome Android físico y la validación del modelo Qwen local.
+
+
+## AUDITORÍA DE INTEGRACIÓN Y REFERENCIAS — 20 DE DICIEMBRE DE 2026
+
+### Referencias verificadas al iniciar
+- Rama de trabajo anterior: `work/athun-atlas-case-storage-lock-20261216`, cabeza `861cded832c39f8cc17a457e41415c050d31906e`.
+- `main`: `9ce666f64c219faba49adbf80392ee7b58a38d41`; no se modifica.
+- Rama `integration/athun-storage-lock-20261210`: `39d17b4a9703fddb0e291945d87b03a6700965f2`.
+- La rama de trabajo y PR #14/#8 tienen historias divergentes; no se debe inferir que sus commits pueden integrarse con un cherry-pick amplio.
+
+### PR abiertas observadas
+La consulta de GitHub devolvió 12 PR abiertas: #1, #3, #4, #6, #7, #8, #9, #10, #11, #12, #14 y #15. Todas aparecen en borrador en la respuesta consultada. No se fusionó ni cerró ninguna.
+
+### PR #4: CI actual de su cabeza
+- Cabeza: `05fb37aef40288e0e419819f0850cc98cd9b75cc`; base `main`; estado abierto y borrador; GitHub indica `mergeable=false`.
+- Consulta de ejecuciones `push` para ese SHA: 0.
+- Check-runs para ese SHA: 0.
+- No se ha usado el historial de ejecuciones mencionado en la descripción como sustituto de comprobaciones vigentes.
+
+### Comparación selectiva de propuestas
+- PR #14 (`f050e23d4e96967acaf1197d5b9510cccd168d1c`) respecto a la cabeza de esta rama (`861cded...`): GitHub informa `diverged`, 80 commits exclusivos de la cabeza comparada y 64 del lado base; merge-base `05fb37a...`. El diff incluye CSS, workflow visual, `app.js`, `narrator.js`, HTML, el recurso de papiro y numerosos respaldos `.bak`. No es seguro integrar la PR completa ni copiar archivos enteros.
+- PR #8 (`8b075c93945f7621243eeae6377bda529b046b01`) respecto a esta rama: `diverged`, 113/71 commits, merge-base `9e58abca...`. Su diff incluye los archivos críticos `app/js/core/save.js`, `app/js/app.js`, `app/js/game/session.js`, narrador y pruebas de almacenamiento. No se debe mezclar en bloque con la rama actual.
+- PR #15 ya tiene su corrección de conservación de nombres portada en el commit de atlas previamente validado; no repetir esa modificación.
+
+### Validación acreditada
+- La ejecución `49758247973` terminó con éxito sobre el commit de código `0c9fd7f03bff40a3fcbe0c5a5e6bd3699be4a39f`, con 77/77 pruebas según el registro de esa ejecución.
+- Esa ejecución no corresponde a la cabeza documental `861cded...` ni acredita Playwright en la cabeza actual.
+- PR #4 carece de check-runs actuales. La prueba táctil en Chrome Android físico y la validación del modelo Qwen local siguen pendientes.
+
+### Decisión de seguridad
+No se portan cambios de PR #14 ni #8 en esta ejecución: las comparaciones muestran divergencia amplia y solapamiento en archivos sensibles. No se modifican guardados, código de producción, PR existentes ni `main`.
+
+### Respaldo y rama de auditoría
+- Se creó la rama aislada `work/athun-integration-audit-20261220` desde `861cded832c39f8cc17a457e41415c050d31906e`.
+- Antes de editar este documento se copió íntegramente a `docs/MAESTRO_COSMOPOLIS.md.bak-20261220-integration-audit` (commit `c66e7379fabf6dae535c196fe4043face59b3f9e9`).
+- Esta sección documenta únicamente el estado observado y la decisión de no integrar diffs divergentes.
