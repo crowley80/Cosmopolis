@@ -2555,3 +2555,26 @@ No se portan cambios de PR #14 ni #8 en esta ejecución: las comparaciones muest
 - Se creó la rama aislada `work/athun-integration-audit-20261220` desde `861cded832c39f8cc17a457e41415c050d31906e`.
 - Antes de editar este documento se copió íntegramente a `docs/MAESTRO_COSMOPOLIS.md.bak-20261220-integration-audit` (commit `c66e7379fabf6dae535c196fe4043face59b3f9e9`).
 - Esta sección documenta únicamente el estado observado y la decisión de no integrar diffs divergentes.
+
+
+## DIAGNÓSTICO CI PLAYWRIGHT Y ACTIVACIÓN DE RAMA AISLADA — 22 DE DICIEMBRE DE 2026
+
+### Hallazgo
+- El workflow `.github/workflows/visual-preview.yml` solo se activa en `push` para `main` y `integration/athun-storage-lock-20261210`.
+- La rama de auditoría y las ramas de trabajo derivadas no estaban incluidas en esa lista. Por tanto, los pushes a esas ramas no podían generar la ejecución visual esperada, aunque el workflow contuviera instrumentación de Web Locks.
+- Esto explica la ausencia de ejecuciones visuales asociadas a esas ramas; **no demuestra** que Web Locks sea la causa raíz del aviso de sesión. El diagnóstico de navegador debe repetirse una vez que CI se ejecute en la rama correcta.
+
+### Cambio acotado
+- Se creó `work/athun-playwright-workflow-trigger-20261222` desde `33b96a82d66c15a4ea03cea75ec9f8dda8d937c7`.
+- Se añadió únicamente esa rama a los disparadores `push.branches` del workflow visual.
+- No se alteró `app.js`, `save.js`, el comportamiento de Web Locks, el narrador ni los datos de partidas.
+- Se conservaron respaldos exactos previos: `.github/workflows/visual-preview.yml.bak-20261222-trigger` y `docs/MAESTRO_COSMOPOLIS.md.bak-20261222-trigger`.
+
+### Validación y límites
+- El workflow debe ejecutarse tras el commit que cambia su propia configuración. Hasta consultar el run asociado a ese commit, no se afirma que Playwright haya pasado ni que la traza haya capturado una adquisición.
+- PR #4 continúa sin ejecuciones actuales de eventos `push` ni `pull_request` en su SHA `05fb37aef40288e0e419819f0850cc98cd9b75cc`; no se fusiona ni se retargetea.
+- La última suite de almacenamiento acreditada sigue siendo 77/77 en el run 49758247973 sobre el commit de código `0c9fd7f03bff40a3fcbe0c5a5e6bd3699be4a39f`; no equivale a validación de esta rama.
+- Pendientes: analizar la traza real, corregir el ciclo de bloqueo solo si la evidencia lo justifica, ejecutar la suite de almacenamiento en esta revisión y validar táctilmente en Chrome Android físico y con Qwen local.
+
+### Protección
+No se ha modificado `main`, no se ha fusionado ninguna PR y no se han leído ni escrito guardados de usuario.
