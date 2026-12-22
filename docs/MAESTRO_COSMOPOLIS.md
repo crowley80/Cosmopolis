@@ -2578,3 +2578,10 @@ No se portan cambios de PR #14 ni #8 en esta ejecución: las comparaciones muest
 
 ### Protección
 No se ha modificado `main`, no se ha fusionado ninguna PR y no se han leído ni escrito guardados de usuario.
+
+
+### Extensión de CI de almacenamiento — 22 de diciembre de 2026
+- La auditoría detectó que `.github/workflows/athun-storage-tests.yml` tampoco incluía la nueva rama de trabajo en `push.branches`; por ello, el cambio de workflow visual no habría ejecutado por sí solo las 77 regresiones.
+- Se añadió `work/athun-playwright-workflow-trigger-20261222` a los disparadores de almacenamiento. El alcance del cambio es solo configuración CI.
+- Respaldo exacto previo: `.github/workflows/athun-storage-tests.yml.bak-20261222-branch-ci`; respaldo documental previo: `docs/MAESTRO_COSMOPOLIS.md.bak-20261222-storage-ci`.
+- La ejecución de ambas suites queda pendiente de consultar tras el push del commit de configuración. No se contabiliza ninguna prueba como aprobada hasta recibir su conclusión de GitHub Actions.
