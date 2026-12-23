@@ -11,23 +11,21 @@ const Save = {
     // Web Locks evita que dos pestañas lean y sobrescriban simultáneamente el mismo localStorage.
     sessionLockName: 'athun-active-game-session-v1',
     sessionLockPromise: null,
-    sessionLockController: null,
+    sessionLockRelease: null,
     sessionLockRequest: null,
     sessionLockHeld: false,
 
     claimSessionLock() {
         const lockManager = typeof navigator !== 'undefined' ? navigator.locks : null;
-        if (!lockManager || typeof lockManager.request !== 'function' ||
-            typeof AbortController !== 'function') {
+        if (!lockManager || typeof lockManager.request !== 'function') {
             // Sin Web Locks no se puede garantizar una única pestaña escritora.
             // Se bloquea la carga antes de leer, migrar o reparar partidas.
             return Promise.resolve({ supported: false, acquired: false });
         }
         if (this.sessionLockPromise) return this.sessionLockPromise;
 
-        const controller = new AbortController();
-        this.sessionLockController = controller;
         this.sessionLockHeld = false;
+        this.sessionLockRelease = null;
 
         this.sessionLockPromise = new Promise(resolve => {
             let settled = false;
@@ -39,9 +37,12 @@ const Save = {
 
             let request;
             try {
+                // Web Locks no permite combinar signal e ifAvailable.
+                // ifAvailable resuelve inmediatamente con un bloqueo o null;
+                // la promesa devuelta por el callback mantiene el bloqueo vivo.
                 request = lockManager.request(
                     this.sessionLockName,
-                    { mode: 'exclusive', ifAvailable: true, signal: controller.signal },
+                    { mode: 'exclusive', ifAvailable: true },
                     lock => {
                         if (!lock) {
                             finish({ supported: true, acquired: false });
@@ -51,13 +52,8 @@ const Save = {
                         this.sessionLockHeld = true;
                         finish({ supported: true, acquired: true });
 
-                        // Mantener el bloqueo mientras exista este documento.
-                        // El navegador lo libera al destruir el contexto; la señal también
-                        // permite liberar el bloqueo de forma determinista en las pruebas.
                         return new Promise(release => {
-                            const releaseLock = () => release();
-                            if (controller.signal.aborted) releaseLock();
-                            else controller.signal.addEventListener('abort', releaseLock, { once: true });
+                            this.sessionLockRelease = release;
                         });
                     }
                 );
@@ -76,11 +72,11 @@ const Save = {
     },
 
     releaseSessionLock() {
-        if (this.sessionLockController && !this.sessionLockController.signal.aborted) {
-            this.sessionLockController.abort();
+        if (typeof this.sessionLockRelease === 'function') {
+            this.sessionLockRelease();
         }
         const request = this.sessionLockRequest || Promise.resolve();
-        this.sessionLockController = null;
+        this.sessionLockRelease = null;
         this.sessionLockPromise = null;
         this.sessionLockRequest = null;
         this.sessionLockHeld = false;
