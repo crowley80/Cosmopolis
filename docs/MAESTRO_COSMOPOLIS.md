@@ -2585,3 +2585,29 @@ No se ha modificado `main`, no se ha fusionado ninguna PR y no se han leído ni 
 - Se añadió `work/athun-playwright-workflow-trigger-20261222` a los disparadores de almacenamiento. El alcance del cambio es solo configuración CI.
 - Respaldo exacto previo: `.github/workflows/athun-storage-tests.yml.bak-20261222-branch-ci`; respaldo documental previo: `docs/MAESTRO_COSMOPOLIS.md.bak-20261222-storage-ci`.
 - La ejecución de ambas suites queda pendiente de consultar tras el push del commit de configuración. No se contabiliza ninguna prueba como aprobada hasta recibir su conclusión de GitHub Actions.
+
+
+## CORRECCIÓN DE ADQUISICIÓN WEB LOCKS EN PLAYWRIGHT — 23 DE DICIEMBRE DE 2026
+
+### Causa raíz confirmada
+- La ejecución visual **51009716756** terminó fallida en el paso de renderizado, no en la preparación del servidor.
+- El diagnóstico completo del navegador registró la llamada a `navigator.locks.request()` con `mode: "exclusive"`, `ifAvailable: true` y `signal` simultáneamente.
+- Chromium rechazó esa combinación con `NotSupportedError: The 'signal' and 'ifAvailable' options cannot be used together.`
+- Por tanto, el aviso «Athun ya está abierto en otra pestaña» era una consecuencia del rechazo de la petición, no evidencia de una segunda pestaña escritora. La hipótesis anterior de contención no queda respaldada por esta traza.
+
+### Corrección aislada
+- Rama nueva: `fix/athun-weblocks-options-20261223`, basada en `work/athun-playwright-workflow-trigger-20261222`; no se modifica `main` ni se altera PR #4.
+- `app/js/core/save.js`: se elimina la combinación incompatible de opciones. Se conserva `ifAvailable: true` y el bloqueo exclusivo se mantiene vivo mediante la promesa devuelta por el callback; `releaseSessionLock()` resuelve esa promesa explícitamente.
+- `tests/storage.test.js`: el gestor simulado ahora verifica que el modo sea exclusivo, que `ifAvailable` esté activo y que no se envíe `signal`. La prueba sigue verificando exclusividad entre pestañas y liberación para una tercera.
+- Se preservan el cierre de sesión por destrucción del documento y el cierre explícito usado por las pruebas. No se permite una segunda pestaña escritora.
+
+### Validación observada antes de esta corrección
+- GitHub Actions «Athun storage tests», ejecución **51009784711**: job `storage-tests` completado con `success`; sintaxis y suite `node --test tests/*.test.js` terminaron correctamente en la rama de diagnóstico.
+- GitHub Actions «Visual preview», ejecución **51009716756**: fallida. El log de Chromium confirma el `NotSupportedError` anterior y el timeout posterior al no aparecer `.adventure-screen`.
+- PR #4 sigue abierta y en borrador, cabeza `05fb37aef40288e0e419819f0850cc98cd9b75cc`; no se encontraron ejecuciones actuales `push` ni `pull_request` para esa cabeza.
+
+### Protección y pendientes
+- Se crean respaldos exactos de `save.js`, `storage.test.js` y este documento antes de modificarlos, con sufijo `.bak-20261223-weblocks-options`.
+- Pendiente ejecutar CI de almacenamiento y Playwright sobre la nueva rama. No se declara corregido hasta que ambos jobs terminen satisfactoriamente.
+- La prueba táctil en Chrome Android físico y la integración con Qwen local siguen pendientes.
+- No se han leído ni modificado guardados del dispositivo. No se fusiona PR alguna ni se modifica `main`.
