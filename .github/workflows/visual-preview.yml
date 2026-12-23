@@ -1,7 +1,7 @@
 name: Visual preview
 on:
   push:
-    branches: [main, integration/athun-storage-lock-20261210, work/athun-playwright-workflow-trigger-20261222]
+    branches: [main, integration/athun-storage-lock-20261210, work/athun-playwright-workflow-trigger-20261222, fix/athun-weblocks-options-20261223]
     paths:
       - 'app/**'
       - 'index.html'
