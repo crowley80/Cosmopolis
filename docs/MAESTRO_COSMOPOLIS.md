@@ -2611,3 +2611,10 @@ No se ha modificado `main`, no se ha fusionado ninguna PR y no se han leído ni 
 - Pendiente ejecutar CI de almacenamiento y Playwright sobre la nueva rama. No se declara corregido hasta que ambos jobs terminen satisfactoriamente.
 - La prueba táctil en Chrome Android físico y la integración con Qwen local siguen pendientes.
 - No se han leído ni modificado guardados del dispositivo. No se fusiona PR alguna ni se modifica `main`.
+
+
+### Activación de CI para la corrección Web Locks — 23 de diciembre de 2026
+- La primera consulta posterior a los commits de corrección no encontró ejecuciones porque la rama nueva aún no estaba incluida en los filtros `push.branches` de los workflows.
+- Se añade `fix/athun-weblocks-options-20261223` a los filtros `push` de Playwright y almacenamiento. No se amplía ni se retargetea ningún PR.
+- Respaldos exactos previos: `.github/workflows/visual-preview.yml.bak-20261223-weblocks-trigger`, `.github/workflows/athun-storage-tests.yml.bak-20261223-weblocks-trigger` y `docs/MAESTRO_COSMOPOLIS.md.bak-20261223-weblocks-trigger`.
+- Los cambios de workflow deben disparar ambas suites. Sus resultados quedan pendientes de consulta; no se atribuye éxito hasta ver los jobs terminados.
