@@ -1830,6 +1830,10 @@ test('una sola pestaña mantiene el bloqueo exclusivo de la sesión hasta libera
     class FakeLockManager {
         constructor() { this.held = new Set(); }
         request(name, options, callback) {
+            assert.equal(options.mode, 'exclusive');
+            assert.equal(options.ifAvailable, true);
+            assert.equal(Object.prototype.hasOwnProperty.call(options, 'signal'), false,
+                'Web Locks no admite signal junto con ifAvailable');
             if (this.held.has(name) && options.ifAvailable) {
                 return Promise.resolve().then(() => callback(null));
             }
@@ -1850,7 +1854,7 @@ test('una sola pestaña mantiene el bloqueo exclusivo de la sesión hasta libera
     const makeContext = () => ({
         ...Save,
         sessionLockPromise: null,
-        sessionLockController: null,
+        sessionLockRelease: null,
         sessionLockRequest: null,
         sessionLockHeld: false
     });
@@ -1897,7 +1901,7 @@ test('bloquea la sesión cuando Web Locks no está disponible sin alterar los gu
         const context = {
             ...Save,
             sessionLockPromise: null,
-            sessionLockController: null,
+            sessionLockRelease: null,
             sessionLockRequest: null,
             sessionLockHeld: false
         };
