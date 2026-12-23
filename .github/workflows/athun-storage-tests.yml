@@ -6,6 +6,7 @@ on:
       - main
       - work/athun-atlas-case-storage-lock-20261216
       - work/athun-playwright-workflow-trigger-20261222
+      - fix/athun-weblocks-options-20261223
       - feat/athun-multisave-world
       - integration/athun-storage-atomicity-20261208
       - integration/athun-storage-lock-20261210
