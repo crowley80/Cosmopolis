@@ -2618,3 +2618,26 @@ No se ha modificado `main`, no se ha fusionado ninguna PR y no se han leído ni 
 - Se añade `fix/athun-weblocks-options-20261223` a los filtros `push` de Playwright y almacenamiento. No se amplía ni se retargetea ningún PR.
 - Respaldos exactos previos: `.github/workflows/visual-preview.yml.bak-20261223-weblocks-trigger`, `.github/workflows/athun-storage-tests.yml.bak-20261223-weblocks-trigger` y `docs/MAESTRO_COSMOPOLIS.md.bak-20261223-weblocks-trigger`.
 - Los cambios de workflow deben disparar ambas suites. Sus resultados quedan pendientes de consulta; no se atribuye éxito hasta ver los jobs terminados.
+
+
+## REVALIDACIÓN CI DE WEB LOCKS — 24 DE DICIEMBRE DE 2026
+
+### Estado de la rama y revisión
+- Rama: `fix/athun-weblocks-options-20261223`; cabeza observada: `260ec66190a02fd94c55e42edc0b9b51ffb9b237`.
+- La rama conserva como base `work/athun-playwright-workflow-trigger-20261222`; comparación consultada: 12 commits por delante y 0 por detrás de esa base.
+- Se revisaron las ramas publicadas, las PR abiertas y este documento antes de registrar resultados. `main` permanece en `9ce666f64c219faba49adbf80392ee7b58a38d41`.
+
+### Resultados posteriores a la corrección
+- «Athun storage tests», ejecución **51288635450**, commit probado `5ad13ef97ff4dc625c30c19ae3774ae0aa27ebd8`: **success**. Checkout, Node, comprobación de sintaxis JavaScript y comando `node --test tests/*.test.js` terminaron correctamente. La ejecución confirma la suite de almacenamiento y mundo compartido sobre la revisión con la corrección Web Locks.
+- «Visual preview», ejecución **51288635699**, commit probado `aa17070752d7a79c26d62608f161330c5235588e`: **failure**. Preparación de Chromium, servidor local y dependencias completaron correctamente; falló el paso «Render adventure on mobile and desktop». No se ha podido recuperar en esta consulta el detalle del error de ese paso, por lo que no se atribuye el fallo a Web Locks ni a CSS sin evidencia adicional.
+- La corrección Web Locks cuenta con regresión unitaria y la suite de almacenamiento aprobada, pero **la apertura visual real de la aventura aún no está demostrada**. No declarar resuelto el bloqueo de navegador hasta recuperar el log del job y lograr Playwright satisfactorio.
+
+### PR #4 y protección
+- PR #4 continúa abierta, en borrador, sin fusionar y con base `main`; cabeza `05fb37aef40288e0e419819f0850cc98cd9b75cc`.
+- La consulta de la cabeza de PR #4 no acredita ejecuciones actuales de CI asociadas a esa revisión; los resultados históricos de su descripción no sustituyen checks actuales.
+- No se fusionó ninguna PR ni se modificó `main`. No se accedió a partidas reales ni se alteraron guardados.
+
+### Siguiente diagnóstico
+- Recuperar el log del paso fallido de Playwright o reproducir exactamente el script del workflow en un entorno accesible.
+- Separar fallos de arranque/selector de guardado, errores de consola, regresión narrativa y aserciones de interacción/layout; corregir solo la causa demostrada y añadir una regresión específica.
+- Mantener pendiente la prueba táctil en Chrome Android físico y la validación con Qwen local. Estas tareas no bloquean el trabajo independiente de motor, mundo y narrativa.
