@@ -2641,3 +2641,24 @@ No se ha modificado `main`, no se ha fusionado ninguna PR y no se han leído ni 
 - Recuperar el log del paso fallido de Playwright o reproducir exactamente el script del workflow en un entorno accesible.
 - Separar fallos de arranque/selector de guardado, errores de consola, regresión narrativa y aserciones de interacción/layout; corregir solo la causa demostrada y añadir una regresión específica.
 - Mantener pendiente la prueba táctil en Chrome Android físico y la validación con Qwen local. Estas tareas no bloquean el trabajo independiente de motor, mundo y narrativa.
+
+
+## DIAGNÓSTICO Y CORRECCIÓN DEL ENSAYO DE CICLO DE OBJETIVOS — 25 DE DICIEMBRE DE 2026
+
+### Causa concreta del fallo visual anterior
+- Se recuperó el log completo del job `mobile-preview` de la ejecución 51288635699. La aventura sí abrió y la regresión narrativa inicial terminó con `NARRATIVE REGRESSION: ... OK`; el fallo ocurrió después, en la comprobación del ciclo de objetivos de personajes.
+- El fixture `goalLifecycleProbe` generaba siempre la respuesta `La historia deja claro el siguiente paso.`, mientras que `Narrator.filterGoalUpdates()` exige que el motivo sea evidencia literal dentro de una misma frase que también identifique al personaje. Por tanto, el filtro rechazaba correctamente la actualización propuesta: la prueba estaba proporcionando evidencia insuficiente y luego esperaba que se aceptara.
+- No hay evidencia en ese fallo de que Web Locks vuelva a fallar ni de que la pantalla de aventura no se renderice. La causa es una inconsistencia entre los datos de prueba y el contrato de validación narrativa.
+
+### Cambio acotado
+- En `.github/workflows/visual-preview.yml`, el fixture de la prueba ahora construye el texto de respuesta a partir del nombre del personaje y del motivo exacto suministrado: `character: reason`. Así, la prueba de transición de objetivo completado a una nueva etapa aporta la evidencia literal que el validador exige.
+- La prueba de objetivo pendiente sigue enviando un cambio sin relación con los hechos y debe continuar rechazándolo; la regresión de no reabrir una meta completada sigue activa.
+- Respaldo exacto previo: `.github/workflows/visual-preview.yml.bak-20261225-goal-lifecycle-harness`.
+- Commits publicados en la rama `fix/athun-weblocks-options-20261223`: respaldo `f101e80af74dcc0d7b9eeb94d51314d89dbe87ef`; corrección del fixture `de75a2036c3d347a5ecaabfa7cddcd4ac384e49f`.
+
+### Alcance y validación
+- No se modificó código de producción, reglas de juego, guardados ni datos del dispositivo. La corrección solo alinea el ensayo de Playwright con el contrato de evidencia ya implementado.
+- La suite de almacenamiento continúa acreditada como correcta en la ejecución 51288635450 sobre la revisión probada entonces; no se atribuye esa ejecución al nuevo commit.
+- La corrección visual debe confirmarse mediante una nueva ejecución de Playwright disparada por el cambio del workflow. Hasta consultar su conclusión, el estado es pendiente.
+- PR #4 continúa abierta y en borrador, sin checks actuales en su SHA consultado. No se fusiona PR alguna ni se modifica `main`.
+- Siguen pendientes la validación táctil en Chrome Android físico y la validación del modelo local Qwen.
