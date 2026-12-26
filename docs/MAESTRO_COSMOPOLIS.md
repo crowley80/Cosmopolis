@@ -2313,3 +2313,35 @@ La normalización de partidas ya eliminaba las entradas de inventario cuyo texto
 - Sigue pendiente la prueba táctil real en Chrome para Android físico. Las pruebas automatizadas de navegador no la sustituyen.
 
 No se han leído, migrado, sobrescrito ni eliminado guardados del dispositivo.
+
+
+## AUDITORÍA DE INTEGRACIÓN Y FALLO VISUAL REPRODUCIDO — 26 DE DICIEMBRE DE 2026
+
+### Referencia de trabajo y protección
+- Se revisaron las ramas, las 12 PR abiertas, el documento maestro, PR #4 y los checks asociados a las cabezas de PR #8, #14 y #15.
+- La rama de auditoría actual se creó como `work/athun-ci-audit-20261226`, partiendo exactamente de `integration/athun-multisave-main-20261116` en `05fb37aef40288e0e419819f0850cc98cd9b75cc`. No se modificó esa rama de integración.
+- Antes de editar este documento se creó el respaldo exacto `docs/MAESTRO_COSMOPOLIS.md.bak-20261226-playwright-audit`.
+- La rama histórica `fix/athun-weblocks-options-20261223` está en `0cc3c5d22191f43ec3860aef781fdca359f65ede`; la comparación con la cabeza de integración `05fb37a` indica 0 commits por delante y 92 por detrás. No se debe seguir desarrollando sobre ella ni tomarla como base de integración sin reconciliar su historial.
+
+### Estado actual de PR prioritarias
+- **PR #4** permanece abierta y en borrador, cabeza `05fb37aef40288e0e419819f0850cc98cd9b75cc`, base `main`. Para esa cabeza, la consulta actual devuelve 0 ejecuciones Actions, 0 check-runs y ningún estado combinado satisfactorio. No se considera validada por CI en su cabeza actual.
+- **PR #8** permanece abierta y en borrador. Su cabeza `8b075c93945f7621243eeae6377bda529b046b01` tiene un check-run `storage-tests` completado con `success`. La comparación con la integración registra 113 commits por delante y 7 por detrás; requiere reconciliación de los cambios compartidos en almacenamiento, sesión, app y pruebas antes de cualquier portado.
+- **PR #14** permanece abierta y en borrador. Su cabeza `f050e23d4e96967acaf1197d5b9510cccd168d1c` tiene un check-run `mobile-preview` completado con `success`. La comparación con la integración registra 80 commits por delante y 0 por detrás. Su propuesta de composición visual es candidata a portado selectivo, pero no se integra automáticamente ni se fusiona.
+- **PR #15** permanece abierta y en borrador. Su cabeza `a6bf6f57f2ec20f0a01e2bc3a7ba5db9b86b8fe9` tiene un check-run `storage-tests` completado con `success`. Su cambio de preservación de nombres del atlas debe revisarse contra el estado actual de `session.js` antes de portarlo.
+- La lista actual devuelve 12 PR abiertas. No se fusiona ninguna propuesta ni se modifica `main`.
+
+### Diagnóstico exacto de Playwright
+- La ejecución más reciente de la rama Web Locks/ensayo visual es **51753458084**, commit probado `de75a2036c3d347a5ecaabfa7cddcd4ac384e49f`; terminó en `failure`. El job `mobile-preview` preparó Chromium, instaló Playwright e inició el servidor correctamente.
+- El log confirma que la regresión narrativa de apertura, descubrimiento gradual y protección de Athun terminó con `OK`.
+- El fallo posterior es un timeout de 30 segundos en la espera de persistencia inicial: el ensayo exige simultáneamente `data.actions.length === 1`, el objeto `Medallón de cobre` en el inventario y `Plaza del pozo` en `visitedLocations`. Esa condición no llegó a cumplirse después de la acción de exploración.
+- El log no demuestra todavía cuál de esos tres valores falta ni si el defecto está en el fixture, en la selección de la acción de exploración o en la persistencia. No se debe cambiar código de producción ni debilitar las aserciones hasta instrumentar y observar esos valores por separado.
+- Por tanto, la afirmación anterior de que el ajuste del fixture de ciclo de objetivos había dejado Playwright corregido no es válida: la ejecución 51753458084 sigue fallida por una comprobación posterior distinta. Web Locks no aparece como causa de este fallo concreto.
+
+### Decisiones y siguientes pasos
+1. No seguir acumulando cambios en la rama Web Locks antigua: está 92 commits detrás de la integración.
+2. Reproducir la condición de persistencia de exploración con diagnóstico separado de `actions.length`, inventario y ubicaciones visitadas; conservar las tres invariantes como pruebas independientes.
+3. Preparar un portado selectivo de PR #14 sobre una rama nueva basada en la integración, sin traer sus numerosos respaldos ni sobrescribir almacenamiento.
+4. Reconciliar PR #8 y PR #15 archivo por archivo con las revisiones actuales antes de portar migraciones o atlas.
+5. Mantener pruebas de migración idempotente, compatibilidad, aislamiento de protagonistas, persistencia global, integridad del atlas y permanencia de Athun. La prueba táctil en Chrome Android físico y la validación con Qwen local siguen pendientes.
+
+No se han modificado archivos de producción, guardados reales, la rama de integración ni `main`. Esta entrada registra auditoría y evidencia, no una integración de código.
