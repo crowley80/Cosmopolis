@@ -2339,3 +2339,11 @@ No se han leído, migrado, sobrescrito ni eliminado guardados del dispositivo.
 
 ### Siguiente paso
 Consultar la ejecución disparada por el cambio del workflow. Si falla, usar los tres valores registrados para aislar si la primera exploración no añade la acción, no incorpora el objeto o no registra la ubicación; corregir solo el módulo demostrado y añadir una regresión específica. Mantener intactas las reglas de autoridad del motor, la memoria individual y el mundo global compartido.
+
+
+### Activación de la ejecución diagnóstica — 27 de diciembre de 2026
+
+- La primera actualización del workflow instrumentó la espera, pero la revisión de sus disparadores mostró que la rama nueva no estaba incluida. Se corrigieron explícitamente los filtros: push en la rama diagnóstica y pull request dirigidas a la rama de integración.
+- Commit del ajuste de disparadores: `cdccc11e26b471c4a8d158bb410af7196f639bf2`.
+- Lectura posterior desde GitHub: confirmadas la entrada diagnóstica, la rama push, la base de PR de integración y la conservación de las tres aserciones originales.
+- No se ha recibido todavía el resultado de GitHub Actions en esta ejecución; no se declara CI aprobado.
