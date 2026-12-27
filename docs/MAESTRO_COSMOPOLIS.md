@@ -2313,3 +2313,29 @@ La normalización de partidas ya eliminaba las entradas de inventario cuyo texto
 - Sigue pendiente la prueba táctil real en Chrome para Android físico. Las pruebas automatizadas de navegador no la sustituyen.
 
 No se han leído, migrado, sobrescrito ni eliminado guardados del dispositivo.
+
+
+## AUDITORÍA Y DIAGNÓSTICO DE PERSISTENCIA — 27 DE DICIEMBRE DE 2026
+
+### Estado verificado en GitHub
+- La rama de integración examinada es `integration/athun-multisave-main-20261116`, cabeza `05fb37aef40288e0e419819f0850cc98cd9b75cc`. No se ha actualizado ni modificado.
+- PR #4 sigue abierta y en borrador, cabeza `05fb37aef40288e0e419819f0850cc98cd9b75cc`, base `main`. La consulta de ejecuciones `pull_request` para esa cabeza devuelve cero ejecuciones; la consulta de estados combinados no devuelve estados. No se considera validada por CI en su cabeza actual.
+- PR #8 sigue abierta y en borrador, cabeza `8b075c93945f7621243eeae6377bda529b046b01`; su comparación con la integración es 113 commits por delante y 7 por detrás. Su check de almacenamiento aparece como satisfactorio, pero la divergencia exige revisión por archivo.
+- PR #14 sigue abierta y en borrador, cabeza `f050e23d4e96967acaf1197d5b9510cccd168d1c`; está 80 commits por delante y 0 por detrás de la integración. Su check visual aparece como satisfactorio. La propuesta sigue siendo candidata a portado selectivo, no a fusión automática.
+- PR #15 sigue abierta y en borrador, cabeza `a6bf6f57f2ec20f0a01e2bc3a7ba5db9b86b8fe9`; su descripción registra 63/63 pruebas en su rama, pero debe compararse con la versión vigente del atlas antes de portar.
+- La rama de auditoría anterior `work/athun-ci-audit-20261226` presenta una divergencia grande respecto de `main` (371 por delante y 73 por detrás en la comparación actual). Su documento maestro conserva una cabecera antigua fechada el 12 de noviembre y acumula respaldos históricos. No se usa como nueva base de código.
+
+### Diagnóstico de la espera de exploración
+- En `.github/workflows/visual-preview.yml`, la prueba móvil realiza la primera opción del panel de exploración y luego espera simultáneamente: una acción guardada, el objeto `Medallón de cobre` en inventario y `Plaza del pozo` en `visitedLocations`.
+- Esa espera mezcla tres resultados independientes. El fallo previo no permite saber cuál falta.
+- En esta rama se ha sustituido únicamente la espera opaca por una espera acotada que, si falla, imprime un diagnóstico no destructivo con número de acciones, presencia del medallón, inventario reciente, ubicaciones visitadas, ubicación actual e identificador de partida activa. Las tres condiciones originales siguen siendo obligatorias; no se han relajado.
+- No se ha cambiado código de producción, motor narrativo, guardados ni datos del navegador.
+
+### Respaldo, rama y validación
+- Rama nueva: `work/athun-exploration-persistence-diagnostics-20261227`, creada desde la cabeza exacta de integración `05fb37aef40288e0e419819f0850cc98cd9b75cc`.
+- Antes de editar se guardaron copias exactas de `.github/workflows/visual-preview.yml` y este documento, con sufijo `bak-20261227-persistence-diagnostic`.
+- Commit de instrumentación del workflow: `de71d474f99952785165f88b76b88835339f182b`.
+- La nueva ejecución CI aún no se ha consultado/confirmado; no se declara que el diagnóstico ni la suite hayan pasado. La prueba táctil en Chrome Android físico y la prueba con Qwen local siguen pendientes.
+
+### Siguiente paso
+Consultar la ejecución disparada por el cambio del workflow. Si falla, usar los tres valores registrados para aislar si la primera exploración no añade la acción, no incorpora el objeto o no registra la ubicación; corregir solo el módulo demostrado y añadir una regresión específica. Mantener intactas las reglas de autoridad del motor, la memoria individual y el mundo global compartido.
