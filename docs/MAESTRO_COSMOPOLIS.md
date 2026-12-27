@@ -2347,3 +2347,11 @@ Consultar la ejecución disparada por el cambio del workflow. Si falla, usar los
 - Commit del ajuste de disparadores: `cdccc11e26b471c4a8d158bb410af7196f639bf2`.
 - Lectura posterior desde GitHub: confirmadas la entrada diagnóstica, la rama push, la base de PR de integración y la conservación de las tres aserciones originales.
 - No se ha recibido todavía el resultado de GitHub Actions en esta ejecución; no se declara CI aprobado.
+
+
+### Estado de la ejecución diagnóstica — 27 de diciembre de 2026
+
+- La activación del workflow generó la ejecución GitHub Actions **52083708667** (`push`) para esta rama.
+- Última consulta de jobs: `mobile-preview` en curso; `Set up job`, `Checkout` y `Set up Node` completados correctamente; `Install Playwright` en curso; servidor, renderización y subida de artefactos aún pendientes.
+- No se ha recibido conclusión final. No se contabiliza como aprobada ni fallida.
+- Se creó antes de esta actualización el respaldo exacto `docs/MAESTRO_COSMOPOLIS.md.bak-20261227-ci-run-state`.
