@@ -2355,3 +2355,15 @@ Consultar la ejecución disparada por el cambio del workflow. Si falla, usar los
 - Última consulta de jobs: `mobile-preview` en curso; `Set up job`, `Checkout` y `Set up Node` completados correctamente; `Install Playwright` en curso; servidor, renderización y subida de artefactos aún pendientes.
 - No se ha recibido conclusión final. No se contabiliza como aprobada ni fallida.
 - Se creó antes de esta actualización el respaldo exacto `docs/MAESTRO_COSMOPOLIS.md.bak-20261227-ci-run-state`.
+
+
+### Diagnóstico y corrección del fixture de objetivos narrativos — 28 de diciembre de 2026
+
+- La ejecución visual **52083708667** terminó con fallo en la comprobación del ciclo de objetivos de personajes, después de que la regresión de apertura, descubrimiento gradual y protección de Athun terminara correctamente.
+- El fallo concreto no está acreditado como defecto de producción: el fixture construía una respuesta genérica («La historia deja claro el siguiente paso.») mientras enviaba un `goalUpdate.reason` que no aparecía en la narración. `Narrator.filterGoalUpdates()` exige correctamente que el motivo literal y el nombre del personaje estén presentes en la misma frase de `reply`.
+- Se ajustó solo el escenario positivo del harness para que su respuesta simulada narre explícitamente a Elia, el hecho y la motivación del objetivo nuevo. Los escenarios de objetivo pendiente y reapertura de objetivo completado conservan respuestas genéricas, de modo que siguen verificando el rechazo de cambios sin evidencia.
+- No se modificó `narrator.js`, el motor de reglas, el almacenamiento ni datos de partidas.
+- Respaldos exactos creados antes de las modificaciones: `.github/workflows/visual-preview.yml.bak-20261228-goal-evidence-fixture` y `docs/MAESTRO_COSMOPOLIS.md.bak-20261228-goal-evidence-fixture`.
+- Commit del workflow: `5e4a964de44820de25085bc241f88051671b20b6`.
+- La nueva ejecución de Playwright queda pendiente; no se declara aprobada hasta recibir su resultado.
+- PR #4 sigue abierta y en borrador. No se fusiona ninguna PR ni se modifica `main`. La prueba táctil en Chrome Android físico y la validación con Qwen local siguen pendientes.
