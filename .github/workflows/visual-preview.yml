@@ -324,8 +324,8 @@ jobs:
             const goalLifecycleProbe = await page.evaluate(async () => {
               const originalFetch = window.fetch;
               const originalAvailability = Narrator.isAvailable;
-              const responseFor = goalUpdate => ({
-                reply: 'La historia deja claro el siguiente paso.',
+              const responseFor = (goalUpdate, reply = 'La historia deja claro el siguiente paso.') => ({
+                reply,
                 event: 'Un objetivo personal ha cambiado con fundamento.',
                 category: 'dialogue',
                 location: 'Plaza del pozo',
@@ -359,7 +359,7 @@ jobs:
                   goal: 'Investigar quién construyó la cámara bajo el pozo.',
                   status: 'active',
                   reason: 'Al localizar la campana descubre una cámara que plantea una nueva pregunta.'
-                });
+                }, 'Elia descubre una cámara al localizar la campana y por eso quiere investigar quién la construyó.');
                 const pending = await run({
                   personalGoal: 'Encontrar la cámara secreta.',
                   goalStatus: 'progress',
