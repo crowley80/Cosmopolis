@@ -2367,3 +2367,22 @@ Consultar la ejecución disparada por el cambio del workflow. Si falla, usar los
 - Commit del workflow: `5e4a964de44820de25085bc241f88051671b20b6`.
 - La nueva ejecución de Playwright queda pendiente; no se declara aprobada hasta recibir su resultado.
 - PR #4 sigue abierta y en borrador. No se fusiona ninguna PR ni se modifica `main`. La prueba táctil en Chrome Android físico y la validación con Qwen local siguen pendientes.
+
+## CORRECCIÓN DEL FIXTURE DE CICLO DE OBJETIVOS — 29 DE DICIEMBRE DE 2026
+
+### Diagnóstico confirmado
+- La ejecución visual **52254051832** terminó con fallo en la aserción del ciclo de objetivos de Elia. El registro muestra que el objetivo anterior seguía como objetivo actual y no se archivaba el nuevo objetivo.
+- La causa estaba en el propio fixture: el helper `run(person, goalUpdate)` ignoraba el tercer argumento narrativo que el escenario positivo ya intentaba pasar. Además, `responseFor(goalUpdate)` se invocaba sin ese texto, por lo que siempre respondía con la frase genérica predeterminada.
+- El filtro de producción `Narrator.filterGoalUpdates()` exige que el motivo literal y el nombre del personaje aparezcan en la misma frase de la respuesta. Esa condición no se cumplía, por lo que el motor rechazaba correctamente el cambio.
+- Se corrigió el helper para recibir y propagar el texto de respuesta a `responseFor()`. El escenario positivo usa ahora una frase que contiene literalmente la evidencia declarada en `reason` y el nombre Elia. Los dos escenarios negativos conservan la respuesta genérica y deben seguir siendo rechazados.
+- No se ha modificado `app/js/game/narrator.js` ni ninguna regla de producción, guardado o mundo.
+
+### Respaldo y cambio
+- Antes de editar se crearon copias exactas de `.github/workflows/visual-preview.yml` y `docs/MAESTRO_COSMOPOLIS.md` con sufijo `bak-20261229-goal-fixture`.
+- Commit de corrección del workflow: `4046c1854a86468ad1eea1cb4c92b257494b30f0`.
+- La corrección acaba de publicarse; la nueva ejecución CI está pendiente de consultar. No se declara superada hasta recibir su conclusión.
+- La rama de trabajo sigue siendo `work/athun-exploration-persistence-diagnostics-20261227`. No se ha modificado `main`, no se ha fusionado ninguna PR y no se han tocado guardados reales.
+- La validación táctil en Chrome Android físico y la prueba con Qwen local siguen pendientes.
+
+### Siguiente paso
+Consultar la ejecución disparada por el commit de corrección. Si pasa el ciclo de objetivos, continuar con la batería completa de Playwright y después ampliar las regresiones de almacenamiento, migración idempotente, aislamiento entre protagonistas, persistencia del mundo, integridad del atlas y permanencia de Athun.
