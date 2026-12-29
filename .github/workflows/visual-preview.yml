@@ -337,12 +337,12 @@ jobs:
                 charactersToAdd: [], characterUpdates: [], characterActions: [], characterMemoriesToAdd: [],
                 goalUpdates: [goalUpdate], time: 'Tarde', day: 2
               });
-              const run = async (person, goalUpdate) => {
+              const run = async (person, goalUpdate, reply = 'La historia deja claro el siguiente paso.') => {
                 const probe = Adventure.createOpening({ name: 'Ariadna' });
                 probe.state.characters.Elia = { ...probe.state.characters.Elia, ...person };
                 window.fetch = async () => ({
                   ok: true,
-                  json: async () => ({ choices: [{ message: { content: JSON.stringify(responseFor(goalUpdate)) } }] })
+                  json: async () => ({ choices: [{ message: { content: JSON.stringify(responseFor(goalUpdate, reply)) } }] })
                 });
                 const result = await Narrator.respond('Continúo hablando con Elia.', { name: 'Ariadna' }, probe, []);
                 return result.adventure.state.characters.Elia;
@@ -359,7 +359,7 @@ jobs:
                   goal: 'Investigar quién construyó la cámara bajo el pozo.',
                   status: 'active',
                   reason: 'Al localizar la campana descubre una cámara que plantea una nueva pregunta.'
-                }, 'Elia descubre una cámara al localizar la campana y por eso quiere investigar quién la construyó.');
+                }, 'Elia, al localizar la campana descubre una cámara que plantea una nueva pregunta. Por eso quiere investigar quién la construyó.');
                 const pending = await run({
                   personalGoal: 'Encontrar la cámara secreta.',
                   goalStatus: 'progress',
