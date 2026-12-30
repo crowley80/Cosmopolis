@@ -2386,3 +2386,30 @@ Consultar la ejecución disparada por el cambio del workflow. Si falla, usar los
 
 ### Siguiente paso
 Consultar la ejecución disparada por el commit de corrección. Si pasa el ciclo de objetivos, continuar con la batería completa de Playwright y después ampliar las regresiones de almacenamiento, migración idempotente, aislamiento entre protagonistas, persistencia del mundo, integridad del atlas y permanencia de Athun.
+
+
+## AUDITORÍA DE PERSISTENCIA Y PR #4 — 30/12/2026
+
+### Estado remoto comprobado
+- Repositorio público: `crowley80/Cosmopolis`; rama predeterminada `main` en `9ce666f64c219faba49adbf80392ee7b58a38d41`. No se modificó `main`.
+- Rama de diagnóstico: `work/athun-exploration-persistence-diagnostics-20261227`. La ejecución visual 730 (run `52483250968`, commit probado `4046c1854a86468ad1eea1cb4c92b257494b30f0`) terminó en FAILURE el 29/12/2026.
+- El registro de Playwright confirma: una acción guardada, ubicación actual y visitada `Plaza del pozo`, pero el inventario contiene únicamente Athun y no el medallón.
+
+### Causa demostrada
+- El fixture narrativo decía «Junto a ella encuentras un medallón de cobre», pero el validador de inventario de `app/js/game/narrator.js` exige evidencia explícita de adquisición (por ejemplo, «recoges», «guardas», «tomas» o «obtienes») en la misma frase que el nombre del objeto.
+- El rechazo del medallón es coherente con la protección existente: encontrar/observar un objeto no debe añadirlo automáticamente al inventario. No se modifica la regla de producción ni se relaja la validación.
+- Corrección limitada al fixture de Playwright: añade la frase «Recoges el medallón de cobre y lo guardas con cuidado», que respalda el campo `itemsToAdd` sin cambiar la regla del juego.
+
+### Respaldos y cambio
+- Respaldo exacto del workflow: `.github/workflows/visual-preview.yml.bak-20261230-explicit-item-acquisition`.
+- Respaldo exacto de este documento antes de añadir la sección: `docs/MAESTRO_COSMOPOLIS.md.bak-20261230-explicit-item-acquisition`.
+- Workflow actualizado para que la prueba represente adquisición explícita; pendiente ejecutar CI sobre el nuevo commit.
+
+### PR #4
+- PR #4 continúa abierta y en borrador, cabeza `05fb37aef40288e0e419819f0850cc98cd9b75cc`, base `main`, estado de merge `dirty`.
+- No se encontraron ejecuciones `pull_request` para esa cabeza ni estados de commit. No se fusiona ni se actualiza la PR.
+
+### Pendientes
+- Confirmar la nueva ejecución visual y comprobar que el medallón se incorpora solo después de la recogida narrada.
+- Mantener pruebas separadas de migración idempotente, compatibilidad, aislamiento de protagonistas, persistencia del mundo, integridad del atlas y protección de Athun.
+- Prueba táctil en Chrome Android físico y validación del modelo local Qwen siguen pendientes.
