@@ -2413,3 +2413,28 @@ Consultar la ejecución disparada por el commit de corrección. Si pasa el ciclo
 - Confirmar la nueva ejecución visual y comprobar que el medallón se incorpora solo después de la recogida narrada.
 - Mantener pruebas separadas de migración idempotente, compatibilidad, aislamiento de protagonistas, persistencia del mundo, integridad del atlas y protección de Athun.
 - Prueba táctil en Chrome Android físico y validación del modelo local Qwen siguen pendientes.
+
+
+## DIAGNÓSTICO DEL SEGUNDO FALLO DE PLAYWRIGHT Y CORRECCIÓN DEL FIXTURE — 31/12/2026
+
+### Resultado real de la ejecución anterior
+- La ejecución visual **52715564179** (run 731, commit de workflow `e3f6d8f63a05bd4cda01645834785eff017b7995`) terminó en FAILURE el 30/12/2026. Preparación, checkout, Node, instalación de Playwright y arranque del servidor pasaron; falló el job `mobile-preview` en la prueba de renderización/interacciones.
+- El registro confirma que la regresión narrativa inicial de apertura, descubrimiento gradual y protección de Athun sí pasó. La primera espera de exploración también pasó después de añadir evidencia explícita de recogida del medallón.
+- El timeout de 30 segundos se produjo en la segunda espera, después de la acción «Entrego el medallón de cobre a Elia». No fue el mismo fallo de la primera adquisición.
+
+### Causa del fixture identificada mediante los validadores de producción
+- La segunda respuesta simulada solo decía que Elia guardaba el medallón. Sin embargo, el fixture exigía además recuerdos literales de Elia y Tomás, el avance/bloqueo del objetivo de Tomás, el cambio de actitud de Elia y el desplazamiento de Tomás a «Entrada de la posada».
+- `Narrator.filterCharacterMemories()` y `Narrator.filterGoalUpdates()` requieren que el nombre del personaje y el texto literal de memoria/motivo aparezcan en una misma frase. `filterCharacterUpdates()` exige que la frase contenga el personaje, el destino exacto y una señal positiva de movimiento para aceptar un cambio de ubicación; la actitud también debe estar narrada.
+- La primera respuesta tampoco incluía la frase literal del motivo del objetivo de Elia ni la expresión «más confiada» que el fixture esperaba. El motor rechazaba correctamente esos cambios no demostrados.
+
+### Corrección aplicada
+- Se modificó únicamente `.github/workflows/visual-preview.yml`, ampliando los dos textos simulados para incluir la evidencia narrativa exacta que respalda los campos estructurados: recuerdo de la adquisición, motivo del objetivo de Elia, actitud de Elia, recuerdos de entrega, motivo del objetivo de Tomás, desplazamiento y actitud de Tomás, e iniciativa autónoma de Tomás.
+- No se relajaron validadores ni aserciones; no se modificó código de producción, almacenamiento, guardados ni datos reales.
+- Antes de editar se crearon copias exactas: `.github/workflows/visual-preview.yml.bak-20261231-fixture-evidence` y `docs/MAESTRO_COSMOPOLIS.md.bak-20261231-fixture-evidence`.
+- Commits de respaldo: `bdf2e0e925babff5221e2045d48102d892ad18b6` (workflow) y `227c3e53c3b7095f6813e020a093926e3f215caf` (documento).
+- Commit de corrección del fixture: `2db68d61be8e0ebe73ffe76e7c41bad93159ffeb`.
+- La nueva ejecución CI queda pendiente de consultar; no se declara aprobada hasta obtener su conclusión.
+
+### Estado de integración y pendientes
+- PR #4 sigue abierta y en borrador, cabeza `05fb37aef40288e0e419819f0850cc98cd9b75cc`, base `main`, no fusionable según la consulta actual. No se modifica la PR ni `main`.
+- Se mantienen pendientes las pruebas de migración idempotente y compatibilidad, aislamiento de protagonistas, persistencia del mundo, integridad del atlas, protección integral de Athun, validación táctil en Chrome Android físico y prueba con Qwen local.
