@@ -467,7 +467,8 @@ jobs:
 
             await page.locator('#playerAction').fill('Entrego el medallón de cobre a Elia.');
             await page.locator('#actionForm button[type="submit"]').click();
-            await page.waitForFunction(() => {
+            try {
+              await page.waitForFunction(() => {
               const data = Save.load();
               if (!data) return false;
               return data.actions && data.actions.length === 2 &&
@@ -493,7 +494,25 @@ jobs:
                 data.adventure.state.characters.Tomás.location === 'Entrada de la posada' &&
                 !data.adventure.state.characters.Tomás.lastAutonomousAction &&
                 data.adventure.state.time === 'Mediodía' && data.adventure.state.day === 2;
-            });
+              }, null, { timeout: 10000 });
+            } catch (error) {
+              const diagnostic = await page.evaluate(() => {
+                const data = Save.load();
+                const state = data?.adventure?.state || {};
+                const elia = state.characters?.Elia || {};
+                const tomas = state.characters?.Tomás || {};
+                return {
+                  saveLoaded: Boolean(data), actionCount: data?.actions?.length ?? null,
+                  inventory: state.inventory || [], athunPresent: (state.inventory || []).some(item => String(item).toLowerCase().includes('athun')),
+                  elia: { trust: elia.trust, personalGoal: elia.personalGoal, goalStatus: elia.goalStatus, goalHistory: elia.goalHistory, memories: elia.memories, attitude: elia.attitude },
+                  tomas: { trust: tomas.trust, personalGoal: tomas.personalGoal, goalStatus: tomas.goalStatus, goalHistory: tomas.goalHistory, memories: tomas.memories, location: tomas.location, lastAutonomousAction: tomas.lastAutonomousAction },
+                  time: state.time, day: state.day, currentLocation: state.currentLocation,
+                  activeSaveId: Save.getActiveId()
+                };
+              });
+              console.error('DELIVERY_PERSISTENCE_DIAGNOSTIC:', JSON.stringify(diagnostic));
+              throw new Error('La entrega del medallón no persistió todos los cambios narrativos esperados. Original: ' + error.message);
+            }
             const liveMeta = await page.locator('.manuscript-meta').textContent();
             assert.ok(liveMeta.includes('Momento: Mediodía'), 'La cabecera debe actualizarse sin recargar: ' + liveMeta);
             await page.reload({ waitUntil: 'networkidle' });
