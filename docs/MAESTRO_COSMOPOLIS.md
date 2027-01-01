@@ -2438,3 +2438,14 @@ Consultar la ejecución disparada por el commit de corrección. Si pasa el ciclo
 ### Estado de integración y pendientes
 - PR #4 sigue abierta y en borrador, cabeza `05fb37aef40288e0e419819f0850cc98cd9b75cc`, base `main`, no fusionable según la consulta actual. No se modifica la PR ni `main`.
 - Se mantienen pendientes las pruebas de migración idempotente y compatibilidad, aislamiento de protagonistas, persistencia del mundo, integridad del atlas, protección integral de Athun, validación táctil en Chrome Android físico y prueba con Qwen local.
+
+
+## DIAGNÓSTICO DE PERSISTENCIA TRAS ENTREGA — 1 DE ENERO DE 2027
+
+- Auditoría remota del repositorio, ramas, PR abiertas y documento maestro realizada antes de modificar esta rama.
+- La ejecución 52928649632 (31/12/2026) confirma que Chromium, servidor, apertura narrativa y regresión inicial de Athun pasan; el trabajo `mobile-preview` falla en la espera posterior a «Entrego el medallón de cobre a Elia».
+- El registro no identifica cuál de los campos esperados falta. La espera agrupa inventario, confianza, objetivos, historial de objetivos, recuerdos, actitud, ubicación de Tomás y reloj del mundo; por ello no se atribuye todavía el fallo a una regla concreta.
+- Se añadirá diagnóstico estructurado al bloque de entrega, sin relajar expectativas ni modificar código de producción. Si falla, el log mostrará el estado real de cada personaje, inventario, acciones, ubicación y reloj.
+- PR #4 sigue abierta, en borrador y no fusionable; cabeza `05fb37aef40288e0e419819f0850cc98cd9b75cc`, base `main`, 369 commits y 184 archivos modificados según GitHub. No hay autorización para fusionar ni modificar `main`.
+- El documento maestro de `main` todavía contiene como fecha de última actualización el 12/11/2026; esta anotación se añade a la rama de trabajo y no se presume que `main` esté actualizada.
+- No se han tocado guardados reales ni archivos de producción. Pendiente: ejecutar el nuevo workflow y usar el diagnóstico para corregir exclusivamente la causa demostrada. Prueba táctil en Chrome Android físico y Qwen local siguen pendientes.
