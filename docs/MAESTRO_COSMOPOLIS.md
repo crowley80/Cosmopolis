@@ -2449,3 +2449,14 @@ Consultar la ejecución disparada por el commit de corrección. Si pasa el ciclo
 - PR #4 sigue abierta, en borrador y no fusionable; cabeza `05fb37aef40288e0e419819f0850cc98cd9b75cc`, base `main`, 369 commits y 184 archivos modificados según GitHub. No hay autorización para fusionar ni modificar `main`.
 - El documento maestro de `main` todavía contiene como fecha de última actualización el 12/11/2026; esta anotación se añade a la rama de trabajo y no se presume que `main` esté actualizada.
 - No se han tocado guardados reales ni archivos de producción. Pendiente: ejecutar el nuevo workflow y usar el diagnóstico para corregir exclusivamente la causa demostrada. Prueba táctil en Chrome Android físico y Qwen local siguen pendientes.
+
+
+## CORRECCIÓN DE EVIDENCIA DE ENTREGA EN INVENTARIO — 2 DE ENERO DE 2027
+
+- Auditoría del estado remoto: PR #4 sigue abierta y en borrador, cabeza `05fb37aef40288e0e419819f0850cc98cd9b75cc`, no fusionable; no se modificó `main`.
+- La ejecución Playwright 733 (`53114039021`) falló en la espera posterior a entregar el medallón. El log de `mobile-preview` emitió `DELIVERY_PERSISTENCE_DIAGNOSTIC`: todos los cambios de Elia/Tomás y el reloj sí quedaron persistidos, pero el inventario conservó «Medallón de cobre».
+- Causa demostrada en `Narrator.applyInventoryUpdates()`: la normalización elimina tildes, por lo que «entregó» se convierte en «entrego»; la expresión de evidencia de retirada solo reconocía «entregas|entrega» y rechazaba la forma verbal pasada. No era un fallo de guardado ni de aislamiento de protagonistas.
+- Corrección mínima: añadir `entrego` a los verbos de retirada reconocidos. Se añadió una prueba unitaria que verifica que «Ariadna le entregó el medallón de cobre a Elia» retira exactamente ese objeto y conserva la representación canónica única de Athun.
+- Respaldos exactos creados antes de editar: `app/js/game/narrator.js.bak-20270102-inventory-past-tense`, `tests/storage.test.js.bak-20270102-inventory-past-tense` y `docs/MAESTRO_COSMOPOLIS.md.bak-20270102-inventory-past-tense`.
+- Pendiente en esta actualización: ejecutar `node --check` y `node --test tests/*.test.js` en CI; después comprobar una nueva ejecución Playwright. No se afirma todavía que las pruebas estén aprobadas.
+- La validación táctil en Chrome Android físico y Qwen local siguen pendientes. Athun permanece protegido; no se alteraron guardados reales.
