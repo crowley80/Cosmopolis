@@ -947,6 +947,17 @@ test('el inventario rechaza objetos mencionados solo en JSON y no aplica pérdid
     assert.deepEqual(state.inventory, ['Athun — grimorio consciente', 'Poción', 'Llave']);
 });
 
+test('reconoce la entrega narrada en pasado y retira el objeto exacto sin afectar a Athun', () => {
+    const state = { inventory: ['Athun — grimorio consciente', 'Medallón de cobre', 'Moneda'] };
+
+    Narrator.applyInventoryUpdates(state, {
+        itemsToRemove: ['Medallón de cobre'],
+        itemsToAdd: []
+    }, 'Ariadna le entregó el medallón de cobre a Elia.');
+
+    assert.deepEqual(state.inventory, ['Athun — grimorio consciente', 'Moneda']);
+});
+
 test('el inventario ignora adquisiciones y pérdidas que la narración niega', () => {
     const state = { inventory: ['Athun — grimorio consciente', 'Moneda', 'Poción'] };
 
